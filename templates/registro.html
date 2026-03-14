@@ -1,0 +1,871 @@
+{% extends "base.html" %}
+
+{% block title %}Registro - Fonética Española{% endblock %}
+
+{% block hero_title %}
+    <i class="bi bi-person-plus"></i> ¡Únete a nuestra comunidad!
+{% endblock %}
+
+{% block hero_subtitle %}
+    Crea tu cuenta y comienza tu viaje hacia el dominio de la fonética española
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <!-- Tarjeta principal de registro -->
+        <div class="card registro-card animate__animated animate__fadeInUp">
+            <div class="card-body p-5">
+                <div class="row g-0">
+                    <!-- Columna izquierda - Formulario -->
+                    <div class="col-md-7">
+                        <div class="pe-md-4">
+                            <div class="text-center mb-4">
+                                <div class="registro-icon mb-3">
+                                    <i class="bi bi-person-plus-fill display-1"></i>
+                                </div>
+                                <h3 class="fw-bold">Crear Cuenta</h3>
+                                <p class="text-muted">¿Ya tienes cuenta? 
+                                    <a href="{{ url_for('login') }}" class="text-primary fw-bold">Inicia sesión aquí</a>
+                                </p>
+                            </div>
+
+                            <!-- Barra de progreso del formulario -->
+                            <div class="registro-progreso mb-4">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="text-muted small">Completitud del perfil</span>
+                                    <span class="text-primary small" id="progresoPorcentaje">0%</span>
+                                </div>
+                                <div class="progress" style="height: 6px;">
+                                    <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                                         id="progresoBarra"
+                                         role="progressbar" 
+                                         style="width: 0%;"
+                                         aria-valuenow="0" 
+                                         aria-valuemin="0" 
+                                         aria-valuemax="100">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Mensajes de error -->
+                            {% if error %}
+                            <div class="alert alert-danger alert-dismissible fade show animate__animated animate__shake" role="alert">
+                                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                                {{ error }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                            {% endif %}
+
+                            <!-- Mensajes flash -->
+                            {% with messages = get_flashed_messages(with_categories=true) %}
+                                {% if messages %}
+                                    {% for category, message in messages %}
+                                    <div class="alert alert-{{ category if category != 'message' else 'info' }} alert-dismissible fade show animate__animated animate__fadeIn" role="alert">
+                                        <i class="bi bi-{{ 'check-circle' if category == 'success' else 'info-circle' }}-fill me-2"></i>
+                                        {{ message }}
+                                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                    </div>
+                                    {% endfor %}
+                                {% endif %}
+                            {% endwith %}
+
+                            <!-- Formulario de registro -->
+                            <form method="POST" action="{{ url_for('registro') }}" class="registro-form" id="registroForm" novalidate>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="nombre" class="form-label fw-semibold">
+                                            <i class="bi bi-person me-2"></i>Nombre
+                                        </label>
+                                        <input type="text" 
+                                               class="form-control" 
+                                               id="nombre" 
+                                               name="nombre" 
+                                               placeholder="Tu nombre"
+                                               onkeyup="actualizarProgreso()">
+                                    </div>
+                                    
+                                    <div class="col-md-6 mb-3">
+                                        <label for="apellido" class="form-label fw-semibold">
+                                            <i class="bi bi-person me-2"></i>Apellido
+                                        </label>
+                                        <input type="text" 
+                                               class="form-control" 
+                                               id="apellido" 
+                                               name="apellido" 
+                                               placeholder="Tu apellido"
+                                               onkeyup="actualizarProgreso()">
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="username" class="form-label fw-semibold">
+                                        <i class="bi bi-at me-2"></i>Nombre de usuario
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-transparent">
+                                            <i class="bi bi-person text-primary"></i>
+                                        </span>
+                                        <input type="text" 
+                                               class="form-control" 
+                                               id="username" 
+                                               name="username" 
+                                               placeholder="Ej: juan_perez123"
+                                               required
+                                               minlength="3"
+                                               maxlength="50"
+                                               onkeyup="validarUsername(this); actualizarProgreso()">
+                                    </div>
+                                    <div class="form-text" id="usernameFeedback"></div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="email" class="form-label fw-semibold">
+                                        <i class="bi bi-envelope me-2"></i>Correo electrónico
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-transparent">
+                                            <i class="bi bi-envelope text-primary"></i>
+                                        </span>
+                                        <input type="email" 
+                                               class="form-control" 
+                                               id="email" 
+                                               name="email" 
+                                               placeholder="tucorreo@ejemplo.com"
+                                               required
+                                               onkeyup="validarEmail(this); actualizarProgreso()">
+                                    </div>
+                                    <div class="form-text" id="emailFeedback"></div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="password" class="form-label fw-semibold">
+                                            <i class="bi bi-lock me-2"></i>Contraseña
+                                        </label>
+                                        <div class="input-group">
+                                            <span class="input-group-text bg-transparent">
+                                                <i class="bi bi-key text-primary"></i>
+                                            </span>
+                                            <input type="password" 
+                                                   class="form-control" 
+                                                   id="password" 
+                                                   name="password" 
+                                                   placeholder="Mínimo 6 caracteres"
+                                                   required
+                                                   minlength="6"
+                                                   onkeyup="validarPassword(this); actualizarProgreso()">
+                                            <button class="btn btn-outline-secondary" 
+                                                    type="button" 
+                                                    onclick="togglePassword('password')">
+                                                <i class="bi bi-eye"></i>
+                                            </button>
+                                        </div>
+                                        <!-- Medidor de fortaleza -->
+                                        <div class="password-strength mt-2">
+                                            <div class="d-flex gap-1">
+                                                <div class="strength-bar" id="strength1"></div>
+                                                <div class="strength-bar" id="strength2"></div>
+                                                <div class="strength-bar" id="strength3"></div>
+                                            </div>
+                                            <small class="text-muted" id="passwordFeedback"></small>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6 mb-3">
+                                        <label for="confirm_password" class="form-label fw-semibold">
+                                            <i class="bi bi-lock-fill me-2"></i>Confirmar contraseña
+                                        </label>
+                                        <div class="input-group">
+                                            <span class="input-group-text bg-transparent">
+                                                <i class="bi bi-key-fill text-primary"></i>
+                                            </span>
+                                            <input type="password" 
+                                                   class="form-control" 
+                                                   id="confirm_password" 
+                                                   name="confirm_password" 
+                                                   placeholder="Repite tu contraseña"
+                                                   required
+                                                   onkeyup="validarConfirmPassword(this); actualizarProgreso()">
+                                            <button class="btn btn-outline-secondary" 
+                                                    type="button" 
+                                                    onclick="togglePassword('confirm_password')">
+                                                <i class="bi bi-eye"></i>
+                                            </button>
+                                        </div>
+                                        <div class="form-text" id="confirmPasswordFeedback"></div>
+                                    </div>
+                                </div>
+
+                                <!-- Requisitos de contraseña -->
+                                <div class="password-requirements mb-3 p-3 bg-light rounded-3">
+                                    <small class="text-muted d-block mb-2">
+                                        <i class="bi bi-shield-check"></i> Requisitos:
+                                    </small>
+                                    <div class="row g-2">
+                                        <div class="col-6">
+                                            <span class="requirement" id="reqLength">
+                                                <i class="bi bi-x-circle-fill text-danger"></i> 6+ caracteres
+                                            </span>
+                                        </div>
+                                        <div class="col-6">
+                                            <span class="requirement" id="reqNumber">
+                                                <i class="bi bi-x-circle-fill text-danger"></i> 1 número
+                                            </span>
+                                        </div>
+                                        <div class="col-6">
+                                            <span class="requirement" id="reqLower">
+                                                <i class="bi bi-x-circle-fill text-danger"></i> 1 minúscula
+                                            </span>
+                                        </div>
+                                        <div class="col-6">
+                                            <span class="requirement" id="reqUpper">
+                                                <i class="bi bi-x-circle-fill text-danger"></i> 1 mayúscula
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="terminos" name="terminos" required onchange="actualizarProgreso()">
+                                        <label class="form-check-label" for="terminos">
+                                            Acepto los <a href="#" data-bs-toggle="modal" data-bs-target="#terminosModal">términos y condiciones</a>
+                                            y la <a href="#" data-bs-toggle="modal" data-bs-target="#privacidadModal">política de privacidad</a>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="d-grid gap-2">
+                                    <button type="submit" class="btn btn-primary btn-lg" id="btnRegistro" disabled>
+                                        <span class="spinner-border spinner-border-sm d-none" role="status" id="registroSpinner"></span>
+                                        <span id="btnRegistroText">
+                                            <i class="bi bi-person-plus"></i> Crear Cuenta
+                                        </span>
+                                    </button>
+                                </div>
+                            </form>
+
+                            <!-- Separador -->
+                            <div class="position-relative my-4">
+                                <hr>
+                                <span class="position-absolute top-50 start-50 translate-middle bg-white px-3 text-muted">
+                                    o regístrate con
+                                </span>
+                            </div>
+
+                            <!-- Botones de redes sociales -->
+                            <div class="row g-2">
+                                <div class="col-6">
+                                    <button class="btn btn-outline-danger w-100" onclick="socialRegistro('google')">
+                                        <i class="bi bi-google"></i> Google
+                                    </button>
+                                </div>
+                                <div class="col-6">
+                                    <button class="btn btn-outline-primary w-100" onclick="socialRegistro('facebook')">
+                                        <i class="bi bi-facebook"></i> Facebook
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Columna derecha - Beneficios y oferta -->
+                    <div class="col-md-5 d-none d-md-block">
+                        <div class="benefits-section h-100 p-4 rounded-4">
+                            <!-- Oferta especial -->
+                            <div class="oferta-especial mb-4 p-3 rounded-3 text-center">
+                                <span class="badge bg-warning mb-2">¡OFERTA ESPECIAL!</span>
+                                <h5 class="text-white mb-2">Plan Premium Gratis</h5>
+                                <p class="text-white-50 small mb-0">30 días de prueba</p>
+                                <small class="text-white-50">*Sin compromiso</small>
+                            </div>
+
+                            <h4 class="text-white mb-4">
+                                <i class="bi bi-gem"></i> Beneficios exclusivos
+                            </h4>
+                            
+                            <div class="benefit-item mb-4">
+                                <div class="d-flex align-items-center text-white mb-2">
+                                    <i class="bi bi-trophy-fill fs-4 me-3"></i>
+                                    <span class="fw-semibold">100+ ejercicios</span>
+                                </div>
+                                <p class="text-white-50 small ms-4">
+                                    Practica con ejercicios de diferentes niveles
+                                </p>
+                            </div>
+                            
+                            <div class="benefit-item mb-4">
+                                <div class="d-flex align-items-center text-white mb-2">
+                                    <i class="bi bi-graph-up-arrow fs-4 me-3"></i>
+                                    <span class="fw-semibold">Estadísticas detalladas</span>
+                                </div>
+                                <p class="text-white-50 small ms-4">
+                                    Sigue tu progreso con gráficos interactivos
+                                </p>
+                            </div>
+                            
+                            <div class="benefit-item mb-4">
+                                <div class="d-flex align-items-center text-white mb-2">
+                                    <i class="bi bi-award-fill fs-4 me-3"></i>
+                                    <span class="fw-semibold">Logros y medallas</span>
+                                </div>
+                                <p class="text-white-50 small ms-4">
+                                    Desbloquea logros mientras aprendes
+                                </p>
+                            </div>
+                            
+                            <div class="benefit-item mb-4">
+                                <div class="d-flex align-items-center text-white mb-2">
+                                    <i class="bi bi-calendar-check fs-4 me-3"></i>
+                                    <span class="fw-semibold">Rachas diarias</span>
+                                </div>
+                                <p class="text-white-50 small ms-4">
+                                    Mantén tu racha y gana bonus
+                                </p>
+                            </div>
+
+                            <!-- Contador de usuarios -->
+                            <div class="usuarios-online mt-5 p-3 rounded-3 text-center">
+                                <i class="bi bi-people-fill text-white-50 fs-2"></i>
+                                <h3 class="text-white mb-0" id="usuariosContador">1,247</h3>
+                                <small class="text-white-50">usuarios activos hoy</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Información de seguridad -->
+        <div class="text-center mt-4">
+            <p class="text-muted small">
+                <i class="bi bi-shield-check"></i> 
+                Tus datos están seguros con nosotros. Nunca compartiremos tu información.
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Términos y Condiciones -->
+<div class="modal fade" id="terminosModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">
+                    <i class="bi bi-file-text"></i> Términos y Condiciones
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <h6>1. Aceptación de términos</h6>
+                <p class="small text-muted">Al registrarte en Fonética Española, aceptas cumplir con estos términos de servicio...</p>
+                
+                <h6>2. Uso de la plataforma</h6>
+                <p class="small text-muted">La plataforma está diseñada para fines educativos. No debes utilizar el servicio para actividades ilegales...</p>
+                
+                <h6>3. Cuentas de usuario</h6>
+                <p class="small text-muted">Eres responsable de mantener la confidencialidad de tu cuenta y contraseña...</p>
+                
+                <h6>4. Privacidad</h6>
+                <p class="small text-muted">Tu privacidad es importante. Consulta nuestra política de privacidad para más información...</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Entendido</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Política de Privacidad -->
+<div class="modal fade" id="privacidadModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title">
+                    <i class="bi bi-shield-lock"></i> Política de Privacidad
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <h6>1. Información que recopilamos</h6>
+                <p class="small text-muted">Recopilamos información como nombre, email y progreso de aprendizaje...</p>
+                
+                <h6>2. Uso de la información</h6>
+                <p class="small text-muted">Usamos tu información para personalizar tu experiencia y mejorar nuestros servicios...</p>
+                
+                <h6>3. Protección de datos</h6>
+                <p class="small text-muted">Implementamos medidas de seguridad para proteger tu información personal...</p>
+                
+                <h6>4. Tus derechos</h6>
+                <p class="small text-muted">Puedes solicitar la eliminación de tus datos en cualquier momento...</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-info" data-bs-dismiss="modal">Entendido</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Inicializar
+    actualizarProgreso();
+    actualizarUsuariosOnline();
+    
+    // Event listeners para validación en tiempo real
+    document.getElementById('password').addEventListener('input', evaluarFortalezaPassword);
+    document.getElementById('confirm_password').addEventListener('input', validarCoincidencia);
+});
+
+// Variables globales
+let usuariosInterval = setInterval(actualizarUsuariosOnline, 10000);
+
+// ==================== FUNCIONES DE VALIDACIÓN ====================
+
+function validarUsername(input) {
+    const username = input.value;
+    const feedback = document.getElementById('usernameFeedback');
+    
+    if (username.length < 3) {
+        input.classList.add('is-invalid');
+        input.classList.remove('is-valid');
+        feedback.innerHTML = '<i class="bi bi-exclamation-circle"></i> Mínimo 3 caracteres';
+        feedback.classList.add('text-danger');
+    } else if (!/^[a-zA-Z0-9_]+$/.test(username)) {
+        input.classList.add('is-invalid');
+        input.classList.remove('is-valid');
+        feedback.innerHTML = '<i class="bi bi-exclamation-circle"></i> Solo letras, números y guión bajo';
+        feedback.classList.add('text-danger');
+    } else {
+        input.classList.remove('is-invalid');
+        input.classList.add('is-valid');
+        feedback.innerHTML = '<i class="bi bi-check-circle"></i> Usuario válido';
+        feedback.classList.remove('text-danger');
+        feedback.classList.add('text-success');
+    }
+    
+    actualizarProgreso();
+}
+
+function validarEmail(input) {
+    const email = input.value;
+    const feedback = document.getElementById('emailFeedback');
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    
+    if (!emailRegex.test(email)) {
+        input.classList.add('is-invalid');
+        input.classList.remove('is-valid');
+        feedback.innerHTML = '<i class="bi bi-exclamation-circle"></i> Correo electrónico no válido';
+        feedback.classList.add('text-danger');
+    } else {
+        input.classList.remove('is-invalid');
+        input.classList.add('is-valid');
+        feedback.innerHTML = '<i class="bi bi-check-circle"></i> Correo válido';
+        feedback.classList.remove('text-danger');
+        feedback.classList.add('text-success');
+    }
+    
+    actualizarProgreso();
+}
+
+function validarPassword(input) {
+    const password = input.value;
+    
+    // Actualizar requisitos
+    document.getElementById('reqLength').innerHTML = password.length >= 6 ? 
+        '<i class="bi bi-check-circle-fill text-success"></i> 6+ caracteres' :
+        '<i class="bi bi-x-circle-fill text-danger"></i> 6+ caracteres';
+    
+    document.getElementById('reqNumber').innerHTML = /\d/.test(password) ?
+        '<i class="bi bi-check-circle-fill text-success"></i> 1 número' :
+        '<i class="bi bi-x-circle-fill text-danger"></i> 1 número';
+    
+    document.getElementById('reqLower').innerHTML = /[a-z]/.test(password) ?
+        '<i class="bi bi-check-circle-fill text-success"></i> 1 minúscula' :
+        '<i class="bi bi-x-circle-fill text-danger"></i> 1 minúscula';
+    
+    document.getElementById('reqUpper').innerHTML = /[A-Z]/.test(password) ?
+        '<i class="bi bi-check-circle-fill text-success"></i> 1 mayúscula' :
+        '<i class="bi bi-x-circle-fill text-danger"></i> 1 mayúscula';
+    
+    validarCoincidencia();
+    actualizarProgreso();
+}
+
+function evaluarFortalezaPassword() {
+    const password = document.getElementById('password').value;
+    let fortaleza = 0;
+    
+    // Criterios de fortaleza
+    if (password.length >= 8) fortaleza++;
+    if (/[a-z]/.test(password)) fortaleza++;
+    if (/[A-Z]/.test(password)) fortaleza++;
+    if (/\d/.test(password)) fortaleza++;
+    if (/[!@#$%^&*(),.?":{}|<>]/.test(password)) fortaleza++;
+    
+    // Actualizar barras
+    const strength1 = document.getElementById('strength1');
+    const strength2 = document.getElementById('strength2');
+    const strength3 = document.getElementById('strength3');
+    const feedback = document.getElementById('passwordFeedback');
+    
+    strength1.style.backgroundColor = '#dc3545';
+    strength2.style.backgroundColor = '#dc3545';
+    strength3.style.backgroundColor = '#dc3545';
+    
+    if (fortaleza >= 3) {
+        strength1.style.backgroundColor = '#ffc107';
+        feedback.textContent = 'Fortaleza media';
+    }
+    if (fortaleza >= 4) {
+        strength2.style.backgroundColor = '#28a745';
+        feedback.textContent = 'Fortaleza buena';
+    }
+    if (fortaleza >= 5) {
+        strength3.style.backgroundColor = '#28a745';
+        feedback.textContent = 'Fortaleza excelente';
+    }
+}
+
+function validarConfirmPassword(input) {
+    const password = document.getElementById('password').value;
+    const confirm = input.value;
+    const feedback = document.getElementById('confirmPasswordFeedback');
+    
+    if (password !== confirm) {
+        input.classList.add('is-invalid');
+        input.classList.remove('is-valid');
+        feedback.innerHTML = '<i class="bi bi-exclamation-circle"></i> Las contraseñas no coinciden';
+        feedback.classList.add('text-danger');
+    } else if (confirm.length > 0) {
+        input.classList.remove('is-invalid');
+        input.classList.add('is-valid');
+        feedback.innerHTML = '<i class="bi bi-check-circle"></i> Las contraseñas coinciden';
+        feedback.classList.remove('text-danger');
+        feedback.classList.add('text-success');
+    }
+    
+    actualizarProgreso();
+}
+
+function validarCoincidencia() {
+    const password = document.getElementById('password').value;
+    const confirm = document.getElementById('confirm_password').value;
+    
+    if (confirm.length > 0) {
+        if (password === confirm) {
+            document.getElementById('confirm_password').classList.add('is-valid');
+            document.getElementById('confirm_password').classList.remove('is-invalid');
+        } else {
+            document.getElementById('confirm_password').classList.add('is-invalid');
+            document.getElementById('confirm_password').classList.remove('is-valid');
+        }
+    }
+}
+
+// ==================== PROGRESO DEL FORMULARIO ====================
+
+function actualizarProgreso() {
+    const campos = [
+        'nombre',
+        'apellido',
+        'username',
+        'email',
+        'password',
+        'confirm_password',
+        'terminos'
+    ];
+    
+    let completados = 0;
+    const total = campos.length;
+    
+    campos.forEach(campo => {
+        const elemento = document.getElementById(campo);
+        if (campo === 'terminos') {
+            if (elemento && elemento.checked) completados++;
+        } else {
+            if (elemento && elemento.value && elemento.value.length >= 3) {
+                if (campo === 'email' && elemento.classList.contains('is-valid')) completados++;
+                else if (campo.includes('password')) {
+                    if (elemento.value.length >= 6) completados++;
+                }
+                else if (campo !== 'email') completados++;
+            }
+        }
+    });
+    
+    const porcentaje = Math.round((completados / total) * 100);
+    
+    document.getElementById('progresoBarra').style.width = porcentaje + '%';
+    document.getElementById('progresoPorcentaje').textContent = porcentaje + '%';
+    
+    // Habilitar/deshabilitar botón de registro
+    const btnRegistro = document.getElementById('btnRegistro');
+    const terminosCheck = document.getElementById('terminos');
+    
+    if (porcentaje === 100 && terminosCheck.checked) {
+        btnRegistro.disabled = false;
+    } else {
+        btnRegistro.disabled = true;
+    }
+}
+
+// ==================== UTILIDADES ====================
+
+function togglePassword(inputId) {
+    const input = document.getElementById(inputId);
+    const type = input.getAttribute('type') === 'password' ? 'text' : 'password';
+    input.setAttribute('type', type);
+    
+    const button = event.target.closest('button');
+    const icon = button.querySelector('i');
+    icon.classList.toggle('bi-eye');
+    icon.classList.toggle('bi-eye-slash');
+}
+
+function actualizarUsuariosOnline() {
+    const base = 1247;
+    const variacion = Math.floor(Math.random() * 100) - 50;
+    const total = base + variacion;
+    document.getElementById('usuariosContador').textContent = total.toLocaleString();
+}
+
+function socialRegistro(provider) {
+    const btn = event.target.closest('button');
+    const originalText = btn.innerHTML;
+    
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Conectando...';
+    
+    setTimeout(() => {
+        btn.disabled = false;
+        btn.innerHTML = originalText;
+        
+        mostrarNotificacion(
+            `Registro con ${provider} en desarrollo`,
+            'info'
+        );
+    }, 1500);
+}
+
+function mostrarNotificacion(mensaje, tipo) {
+    const notificacion = document.createElement('div');
+    notificacion.className = `alert alert-${tipo} alert-dismissible fade show position-fixed top-0 start-50 translate-middle-x mt-3 animate__animated animate__fadeInDown`;
+    notificacion.style.zIndex = '9999';
+    notificacion.innerHTML = `
+        <i class="bi bi-info-circle"></i> ${mensaje}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    document.body.appendChild(notificacion);
+    
+    setTimeout(() => notificacion.remove(), 3000);
+}
+
+// Limpiar intervalo al salir
+window.addEventListener('beforeunload', function() {
+    clearInterval(usuariosInterval);
+});
+</script>
+
+<style>
+/* Estilos específicos del registro */
+.registro-card {
+    border: none;
+    border-radius: 30px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+    overflow: hidden;
+    animation: fadeInUp 0.6s ease;
+}
+
+.registro-icon {
+    color: #667eea;
+    animation: float 3s ease-in-out infinite;
+}
+
+.benefits-section {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+}
+
+.benefits-section::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 50%);
+    animation: rotate 20s linear infinite;
+}
+
+.oferta-especial {
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(10px);
+    border: 2px solid rgba(255,255,255,0.2);
+    animation: pulse 2s infinite;
+}
+
+.benefit-item {
+    position: relative;
+    z-index: 1;
+    opacity: 0;
+    animation: slideInRight 0.5s ease forwards;
+}
+
+.benefit-item:nth-child(1) { animation-delay: 0.1s; }
+.benefit-item:nth-child(2) { animation-delay: 0.2s; }
+.benefit-item:nth-child(3) { animation-delay: 0.3s; }
+.benefit-item:nth-child(4) { animation-delay: 0.4s; }
+
+.usuarios-online {
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.2);
+}
+
+/* Barras de fortaleza de contraseña */
+.strength-bar {
+    height: 5px;
+    flex: 1;
+    background-color: #e0e0e0;
+    border-radius: 5px;
+    transition: background-color 0.3s ease;
+}
+
+.password-requirements {
+    background-color: #f8f9fa;
+    border-left: 4px solid #667eea;
+}
+
+.requirement {
+    font-size: 0.8rem;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.requirement i {
+    font-size: 1rem;
+}
+
+/* Estados de validación */
+.is-valid {
+    border-color: #28a745 !important;
+    background-image: none !important;
+}
+
+.is-invalid {
+    border-color: #dc3545 !important;
+    background-image: none !important;
+}
+
+/* Animaciones */
+@keyframes slideInRight {
+    from {
+        opacity: 0;
+        transform: translateX(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes float {
+    0% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+    100% { transform: translateY(0px); }
+}
+
+@keyframes rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.02); }
+    100% { transform: scale(1); }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .registro-card .card-body {
+        padding: 2rem !important;
+    }
+    
+    .btn-primary {
+        font-size: 0.9rem;
+    }
+    
+    .benefits-section {
+        margin-top: 2rem;
+        padding: 2rem !important;
+    }
+    
+    .benefit-item {
+        text-align: center;
+    }
+    
+    .benefit-item .d-flex {
+        justify-content: center;
+    }
+    
+    .benefit-item .ms-4 {
+        margin-left: 0 !important;
+        text-align: center;
+    }
+}
+
+/* Tooltips */
+[data-bs-toggle="tooltip"] {
+    cursor: help;
+}
+
+/* Checkbox personalizado */
+.form-check-input:checked {
+    background-color: #667eea;
+    border-color: #667eea;
+}
+
+/* Botones de redes sociales */
+.btn-outline-danger, .btn-outline-primary {
+    transition: all 0.3s ease;
+}
+
+.btn-outline-danger:hover, .btn-outline-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+/* Modal styles */
+.modal-content {
+    border: none;
+    border-radius: 20px;
+}
+
+.modal-header {
+    border-radius: 20px 20px 0 0;
+}
+
+/* Progress bar */
+.progress-bar {
+    background: linear-gradient(90deg, #667eea, #764ba2);
+}
+
+/* Spinner */
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.spinner-border {
+    animation: spin 1s linear infinite;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,630 @@
+{% extends "base.html" %}
+
+{% block title %}Análisis Fonético - Fonética Española{% endblock %}
+
+{% block hero_title %}
+    <i class="bi bi-search-heart"></i> Analizador Fonético
+{% endblock %}
+
+{% block hero_subtitle %}
+    Descubre los grupos vocálicos de cualquier palabra en español
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <!-- Formulario de análisis -->
+        <div class="card analisis-card mb-4 animate__animated animate__fadeInDown">
+            <div class="card-body p-4">
+                <form action="{{ url_for('analizar') }}" method="POST" id="analisisForm">
+                    <div class="mb-4">
+                        <label for="palabra" class="form-label fw-semibold">
+                            <i class="bi bi-pencil-square"></i> Ingresa una palabra para analizar
+                        </label>
+                        <div class="input-group input-group-lg">
+                            <span class="input-group-text bg-transparent border-end-0">
+                                <i class="bi bi-chat-text text-primary"></i>
+                            </span>
+                            <input type="text" 
+                                   class="form-control border-start-0 ps-0" 
+                                   id="palabra" 
+                                   name="palabra" 
+                                   placeholder="Ej: ciudad, estudiáis, pingüino..."
+                                   value="{{ resultado.palabra_original if resultado else '' }}"
+                                   required
+                                   autofocus>
+                            <button type="submit" class="btn btn-primary px-4">
+                                <i class="bi bi-search"></i> Analizar
+                            </button>
+                        </div>
+                        <div class="form-text">
+                            <i class="bi bi-info-circle"></i> Acepta acentos, diéresis y mayúsculas
+                        </div>
+                    </div>
+                </form>
+
+                <!-- Ejemplos rápidos -->
+                <div class="ejemplos-rapidos">
+                    <label class="form-label small text-muted">Ejemplos rápidos:</label>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button class="btn btn-sm btn-outline-primary" onclick="cargarEjemplo('ciudad')">
+                            ciudad
+                        </button>
+                        <button class="btn btn-sm btn-outline-primary" onclick="cargarEjemplo('estudiáis')">
+                            estudiáis
+                        </button>
+                        <button class="btn btn-sm btn-outline-primary" onclick="cargarEjemplo('pingüino')">
+                            pingüino
+                        </button>
+                        <button class="btn btn-sm btn-outline-primary" onclick="cargarEjemplo('Uruguay')">
+                            Uruguay
+                        </button>
+                        <button class="btn btn-sm btn-outline-primary" onclick="cargarEjemplo('acentúo')">
+                            acentúo
+                        </button>
+                        <button class="btn btn-sm btn-outline-primary" onclick="cargarEjemplo('caótico')">
+                            caótico
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if error %}
+        <!-- Mensaje de error -->
+        <div class="alert alert-danger alert-dismissible fade show animate__animated animate__shake" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            {{ error }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endif %}
+
+        {% if resultado %}
+        <!-- Resultados del análisis -->
+        <div class="resultado-container">
+            <!-- Tarjeta de resultado principal -->
+            <div class="card resultado-card animate__animated animate__fadeInUp">
+                <div class="card-header bg-transparent border-0 d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">
+                        <i class="bi bi-check-circle-fill text-success"></i> 
+                        Resultado del análisis
+                    </h4>
+                    <div>
+                        <span class="badge bg-primary me-2">
+                            <i class="bi bi-fonts"></i> {{ resultado.palabra_original|length }} letras
+                        </span>
+                        <span class="badge bg-info">
+                            <i class="bi bi-diagram-3"></i> {{ resultado.total_grupos }} grupos
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="card-body">
+                    <!-- Palabra analizada -->
+                    <div class="palabra-analizada text-center mb-5 p-4 rounded-4">
+                        <h2 class="display-3 fw-bold palabra-destacada" id="palabraDestacada">
+                            {{ resultado.palabra_original }}
+                        </h2>
+                        <div class="silabizacion mt-2" id="silabizacion">
+                            <span class="badge bg-light text-dark">
+                                <i class="bi bi-soundwave"></i> 
+                                {{ resultado.palabra_original|length }} letras • {{ resultado.total_grupos }} grupos vocálicos
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Grupos vocálicos encontrados -->
+                    {% if resultado.grupos_vocalicos %}
+                    <h5 class="mb-3">
+                        <i class="bi bi-diagram-3"></i> 
+                        Grupos vocálicos detectados:
+                    </h5>
+
+                    <div class="grupos-container mb-4">
+                        {% for grupo in resultado.grupos_vocalicos %}
+                        <div class="grupo-item {{ grupo.clase_css }} animate__animated animate__fadeInRight" 
+                             style="animation-delay: {{ loop.index * 0.1 }}s">
+                            <div class="row align-items-center">
+                                <div class="col-md-2 col-4">
+                                    <span class="grupo-texto">{{ grupo.texto }}</span>
+                                </div>
+                                <div class="col-md-3 col-8">
+                                    <span class="badge bg-{{ grupo.color }} badge-tipo">
+                                        <i class="bi bi-tag"></i> {{ grupo.tipo }}
+                                    </span>
+                                </div>
+                                <div class="col-md-5 d-none d-md-block">
+                                    <span class="grupo-descripcion">{{ grupo.descripcion }}</span>
+                                </div>
+                                <div class="col-md-2 text-end">
+                                    <span class="badge bg-secondary">
+                                        <i class="bi bi-geo-alt"></i> pos {{ grupo.posicion + 1 }}
+                                    </span>
+                                </div>
+                            </div>
+                            
+                            <!-- Representación visual del grupo -->
+                            <div class="representacion-visual mt-2">
+                                {% for i in range(resultado.palabra_original|length) %}
+                                    {% if i >= grupo.posicion and i < grupo.posicion + grupo.longitud %}
+                                        <span class="letra-destacada">{{ resultado.palabra_original[i] }}</span>
+                                    {% else %}
+                                        <span class="letra-normal">{{ resultado.palabra_original[i] }}</span>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Resumen y explicación -->
+                    <div class="resumen-analisis p-4 rounded-4 mt-4">
+                        <h6 class="mb-3"><i class="bi bi-journal-text"></i> Explicación del análisis:</h6>
+                        <p class="mb-2">
+                            La palabra <strong>"{{ resultado.palabra_original }}"</strong> contiene 
+                            <strong>{{ resultado.total_grupos }}</strong> grupo{% if resultado.total_grupos != 1 %}s{% endif %} vocálico{% if resultado.total_grupos != 1 %}s{% endif %}:
+                        </p>
+                        <ul class="list-unstyled">
+                            {% for grupo in resultado.grupos_vocalicos %}
+                            <li class="mb-2">
+                                <i class="bi bi-arrow-right-circle-fill text-primary me-2"></i>
+                                <strong>"{{ grupo.texto }}"</strong>: {{ grupo.descripcion }}
+                            </li>
+                            {% endfor %}
+                        </ul>
+                        
+                        <!-- Consejo personalizado -->
+                        <div class="consejo mt-3 p-3 bg-light rounded-3">
+                            <i class="bi bi-lightbulb text-warning"></i>
+                            {% if resultado.total_grupos == 1 %}
+                                <strong>Consejo:</strong> Esta palabra tiene un solo grupo vocálico. 
+                                {% if resultado.grupos_vocalicos[0].tipo == 'Diptongo' %}
+                                    Recuerda que las vocales {% if resultado.grupos_vocalicos[0].texto|length == 2 %}en diptongo{% endif %} se pronuncian en una misma sílaba.
+                                {% elif resultado.grupos_vocalicos[0].tipo == 'Triptongo' %}
+                                    ¡Es un triptongo! Las tres vocales se pronuncian en una sola sílaba.
+                                {% elif resultado.grupos_vocalicos[0].tipo == 'Hiato' %}
+                                    Las vocales están en sílabas separadas. ¡Cuidado con la pronunciación!
+                                {% endif %}
+                            {% else %}
+                                <strong>Análisis:</strong> La palabra tiene múltiples grupos vocálicos. 
+                                Practica separándolos en sílabas.
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    {% else %}
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> 
+                        No se encontraron grupos vocálicos en esta palabra.
+                    </div>
+                    {% endif %}
+
+                    <!-- Leyenda de colores -->
+                    <div class="leyenda mt-4 p-3 bg-light rounded-3">
+                        <h6 class="mb-2"><i class="bi bi-palette"></i> Leyenda:</h6>
+                        <div class="d-flex flex-wrap gap-3">
+                            <span class="badge bg-success">
+                                <i class="bi bi-square-fill"></i> Diptongo
+                            </span>
+                            <span class="badge bg-primary">
+                                <i class="bi bi-square-fill"></i> Triptongo
+                            </span>
+                            <span class="badge bg-warning">
+                                <i class="bi bi-square-fill"></i> Hiato
+                            </span>
+                            <span class="badge bg-secondary">
+                                <i class="bi bi-square-fill"></i> Indeterminado
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-footer bg-transparent border-0 text-center p-4">
+                    <a href="{{ url_for('index') }}" class="btn btn-outline-primary me-2">
+                        <i class="bi bi-house"></i> Inicio
+                    </a>
+                    <a href="{{ url_for('practica') }}" class="btn btn-primary">
+                        <i class="bi bi-controller"></i> Practicar más
+                    </a>
+                    <button class="btn btn-outline-secondary ms-2" onclick="compartirResultado()">
+                        <i class="bi bi-share"></i> Compartir
+                    </button>
+                </div>
+            </div>
+
+            <!-- Análisis adicional -->
+            <div class="row mt-4 g-4">
+                <div class="col-md-6">
+                    <div class="card info-card h-100">
+                        <div class="card-body">
+                            <h6 class="card-title">
+                                <i class="bi bi-clock-history"></i> Últimos análisis
+                            </h6>
+                            <div class="ultimos-analisis">
+                                <div class="analisis-item d-flex justify-content-between align-items-center mb-2 p-2 rounded-3">
+                                    <span><i class="bi bi-arrow-return-right"></i> {{ resultado.palabra_original }}</span>
+                                    <span class="badge bg-primary">ahora</span>
+                                </div>
+                                {% if session.get('ultimas_busquedas') %}
+                                    {% for busqueda in session.ultimas_busquedas[:3] %}
+                                    <div class="analisis-item d-flex justify-content-between align-items-center mb-2 p-2 rounded-3">
+                                        <span><i class="bi bi-clock"></i> {{ busqueda.palabra }}</span>
+                                        <small class="text-muted">{{ busqueda.fecha }}</small>
+                                    </div>
+                                    {% endfor %}
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="card info-card h-100">
+                        <div class="card-body">
+                            <h6 class="card-title">
+                                <i class="bi bi-lightbulb"></i> Palabras relacionadas
+                            </h6>
+                            <div class="relacionadas">
+                                {% if resultado.grupos_vocalicos %}
+                                    {% set tipo_principal = resultado.grupos_vocalicos[0].tipo %}
+                                    {% if 'Diptongo' in tipo_principal %}
+                                    <div class="relacionada-item p-2 mb-2 rounded-3">
+                                        <i class="bi bi-star-fill text-warning"></i>
+                                        <a href="#" onclick="cargarEjemplo('ciudad')">ciudad</a> (diptongo homogéneo)
+                                    </div>
+                                    <div class="relacionada-item p-2 mb-2 rounded-3">
+                                        <i class="bi bi-star-fill text-warning"></i>
+                                        <a href="#" onclick="cargarEjemplo('aire')">aire</a> (diptongo decreciente)
+                                    </div>
+                                    {% elif 'Triptongo' in tipo_principal %}
+                                    <div class="relacionada-item p-2 mb-2 rounded-3">
+                                        <i class="bi bi-star-fill text-warning"></i>
+                                        <a href="#" onclick="cargarEjemplo('estudiáis')">estudiáis</a> (triptongo)
+                                    </div>
+                                    <div class="relacionada-item p-2 mb-2 rounded-3">
+                                        <i class="bi bi-star-fill text-warning"></i>
+                                        <a href="#" onclick="cargarEjemplo('Uruguay')">Uruguay</a> (triptongo)
+                                    </div>
+                                    {% elif 'Hiato' in tipo_principal %}
+                                    <div class="relacionada-item p-2 mb-2 rounded-3">
+                                        <i class="bi bi-star-fill text-warning"></i>
+                                        <a href="#" onclick="cargarEjemplo('pingüino')">pingüino</a> (hiato con diéresis)
+                                    </div>
+                                    <div class="relacionada-item p-2 mb-2 rounded-3">
+                                        <i class="bi bi-star-fill text-warning"></i>
+                                        <a href="#" onclick="cargarEjemplo('María')">María</a> (hiato acentual)
+                                    </div>
+                                    {% endif %}
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Modal para compartir -->
+<div class="modal fade" id="compartirModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">
+                    <i class="bi bi-share"></i> Compartir análisis
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4 text-center">
+                <p class="mb-3">¡Comparte este análisis con tus amigos!</p>
+                <div class="d-flex justify-content-center gap-3 mb-4">
+                    <button class="btn btn-outline-primary" onclick="compartirEn('facebook')">
+                        <i class="bi bi-facebook"></i>
+                    </button>
+                    <button class="btn btn-outline-info" onclick="compartirEn('twitter')">
+                        <i class="bi bi-twitter-x"></i>
+                    </button>
+                    <button class="btn btn-outline-success" onclick="compartirEn('whatsapp')">
+                        <i class="bi bi-whatsapp"></i>
+                    </button>
+                    <button class="btn btn-outline-secondary" onclick="compartirEn('email')">
+                        <i class="bi bi-envelope"></i>
+                    </button>
+                </div>
+                <div class="input-group">
+                    <input type="text" class="form-control" id="linkCompartir" readonly>
+                    <button class="btn btn-outline-primary" onclick="copiarLink()">
+                        <i class="bi bi-files"></i> Copiar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Cargar ejemplo en el formulario
+function cargarEjemplo(palabra) {
+    document.getElementById('palabra').value = palabra;
+    document.getElementById('analisisForm').submit();
+}
+
+// Compartir resultados
+function compartirResultado() {
+    {% if resultado %}
+    const palabra = "{{ resultado.palabra_original }}";
+    const texto = `Mira el análisis fonético de la palabra "${palabra}" en Fonética Española:`;
+    const url = window.location.href;
+    
+    document.getElementById('linkCompartir').value = url;
+    
+    const modal = new bootstrap.Modal(document.getElementById('compartirModal'));
+    modal.show();
+    {% endif %}
+}
+
+function compartirEn(red) {
+    const palabra = "{{ resultado.palabra_original if resultado else '' }}";
+    const url = encodeURIComponent(window.location.href);
+    const texto = encodeURIComponent(`Mira el análisis de la palabra "${palabra}" en Fonética Española`);
+    
+    let link = '';
+    switch(red) {
+        case 'facebook':
+            link = `https://www.facebook.com/sharer/sharer.php?u=${url}`;
+            break;
+        case 'twitter':
+            link = `https://twitter.com/intent/tweet?text=${texto}&url=${url}`;
+            break;
+        case 'whatsapp':
+            link = `https://api.whatsapp.com/send?text=${texto}%20${url}`;
+            break;
+        case 'email':
+            link = `mailto:?subject=${texto}&body=${url}`;
+            break;
+    }
+    
+    if (link) {
+        window.open(link, '_blank', 'width=600,height=400');
+    }
+}
+
+function copiarLink() {
+    const link = document.getElementById('linkCompartir');
+    link.select();
+    document.execCommand('copy');
+    
+    // Notificación de copiado
+    const notificacion = document.createElement('div');
+    notificacion.className = 'alert alert-success position-fixed top-0 start-50 translate-middle-x mt-3 animate__animated animate__fadeInDown';
+    notificacion.innerHTML = '<i class="bi bi-check-circle"></i> Link copiado al portapapeles';
+    notificacion.style.zIndex = '9999';
+    document.body.appendChild(notificacion);
+    
+    setTimeout(() => notificacion.remove(), 2000);
+}
+
+// Resaltar grupos al hacer hover
+document.querySelectorAll('.grupo-item').forEach(item => {
+    item.addEventListener('mouseenter', function() {
+        const letras = this.querySelectorAll('.letra-destacada');
+        letras.forEach(letra => {
+            letra.classList.add('resaltado');
+        });
+    });
+    
+    item.addEventListener('mouseleave', function() {
+        document.querySelectorAll('.letra-destacada').forEach(letra => {
+            letra.classList.remove('resaltado');
+        });
+    });
+});
+
+// Animación de escritura para la palabra
+document.addEventListener('DOMContentLoaded', function() {
+    const palabraElement = document.getElementById('palabraDestacada');
+    if (palabraElement) {
+        palabraElement.classList.add('animate__animated', 'animate__pulse');
+    }
+});
+
+// Historial de búsquedas (guardar en localStorage)
+function guardarBusqueda(palabra) {
+    let busquedas = JSON.parse(localStorage.getItem('ultimas_busquedas') || '[]');
+    busquedas.unshift({
+        palabra: palabra,
+        fecha: new Date().toLocaleTimeString()
+    });
+    busquedas = busquedas.slice(0, 5);
+    localStorage.setItem('ultimas_busquedas', JSON.stringify(busquedas));
+}
+
+{% if resultado %}
+// Guardar esta búsqueda
+guardarBusqueda("{{ resultado.palabra_original }}");
+{% endif %}
+</script>
+
+<style>
+/* Estilos específicos del análisis */
+.analisis-card {
+    border: none;
+    border-radius: 30px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.05);
+    overflow: hidden;
+}
+
+.palabra-analizada {
+    background: linear-gradient(135deg, #f8f9fa, #ffffff);
+    border: 2px solid transparent;
+    transition: all 0.3s ease;
+}
+
+.palabra-analizada:hover {
+    border-color: #667eea;
+}
+
+.palabra-destacada {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: glow 2s ease-in-out infinite;
+}
+
+@keyframes glow {
+    0%, 100% { text-shadow: 2px 2px 4px rgba(0,0,0,0.1); }
+    50% { text-shadow: 4px 4px 8px rgba(102, 126, 234, 0.3); }
+}
+
+.grupo-item {
+    background: white;
+    border-radius: 15px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    transition: all 0.3s ease;
+    border-left: 5px solid;
+}
+
+.grupo-item:hover {
+    transform: translateX(5px);
+    box-shadow: 0 10px 25px rgba(102, 126, 234, 0.15);
+}
+
+.grupo-item.diptongo {
+    border-left-color: #28a745;
+}
+
+.grupo-item.triptongo {
+    border-left-color: #007bff;
+}
+
+.grupo-item.hiato {
+    border-left-color: #ffc107;
+}
+
+.grupo-item.indeterminado {
+    border-left-color: #6c757d;
+}
+
+.grupo-texto {
+    font-size: 1.5rem;
+    font-weight: bold;
+    background: #f8f9fa;
+    padding: 5px 15px;
+    border-radius: 50px;
+}
+
+.badge-tipo {
+    font-size: 0.9rem;
+    padding: 0.5rem 1rem;
+}
+
+.representacion-visual {
+    font-size: 1.2rem;
+    letter-spacing: 2px;
+    background: #f8f9fa;
+    padding: 10px;
+    border-radius: 10px;
+}
+
+.letra-destacada {
+    display: inline-block;
+    font-weight: bold;
+    color: #667eea;
+    transform: scale(1.1);
+    transition: all 0.3s ease;
+}
+
+.letra-destacada.resaltado {
+    transform: scale(1.3);
+    color: #28a745;
+}
+
+.letra-normal {
+    display: inline-block;
+    color: #6c757d;
+    transition: all 0.3s ease;
+}
+
+.resumen-analisis {
+    background: linear-gradient(135deg, #f0f4ff, #e6ecfe);
+    border: 1px solid #667eea;
+}
+
+.consejo {
+    border-left: 4px solid #ffc107;
+}
+
+.info-card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    transition: all 0.3s ease;
+}
+
+.info-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+.analisis-item, .relacionada-item {
+    background: #f8f9fa;
+    transition: all 0.3s ease;
+}
+
+.analisis-item:hover, .relacionada-item:hover {
+    background: #e9ecef;
+    transform: translateX(5px);
+}
+
+.relacionada-item a {
+    text-decoration: none;
+    color: #667eea;
+    font-weight: 500;
+}
+
+.relacionada-item a:hover {
+    text-decoration: underline;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .palabra-destacada {
+        font-size: 2.5rem;
+    }
+    
+    .grupo-item {
+        padding: 1rem;
+    }
+    
+    .grupo-texto {
+        font-size: 1.2rem;
+    }
+    
+    .representacion-visual {
+        font-size: 1rem;
+    }
+}
+
+/* Animaciones adicionales */
+@keyframes slideInRight {
+    from {
+        opacity: 0;
+        transform: translateX(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.animate__fadeInRight {
+    animation: slideInRight 0.5s ease forwards;
+}
+</style>
+{% endblock %}

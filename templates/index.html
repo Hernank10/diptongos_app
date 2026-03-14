@@ -1,0 +1,610 @@
+{% extends "base.html" %}
+
+{% block title %}Inicio - Fonética Española{% endblock %}
+
+{% block hero_title %}
+    <span class="typing-text"></span>
+{% endblock %}
+
+{% block hero_subtitle %}
+    Descubre el fascinante mundo de los diptongos, triptongos y hiatos mientras te diviertes aprendiendo
+{% endblock %}
+
+{% block content %}
+<!-- Sección de bienvenida con tarjetas interactivas -->
+<div class="row mb-5">
+    <div class="col-12 text-center mb-4">
+        <h2 class="display-5 fw-bold texto-gradiente animate__animated animate__fadeIn">
+            <i class="bi bi-stars"></i> ¿Listo para empezar? <i class="bi bi-stars"></i>
+        </h2>
+        <p class="lead text-muted">Elige tu camino de aprendizaje</p>
+    </div>
+</div>
+
+<!-- Tarjetas principales con efecto 3D -->
+<div class="row g-4 mb-5">
+    <div class="col-lg-4 col-md-6">
+        <div class="card tarjeta-principal h-100 animate__animated animate__fadeInUp" style="animation-delay: 0.1s;">
+            <div class="card-body text-center p-4">
+                <div class="icono-tarjeta mb-4">
+                    <i class="bi bi-book-half display-1"></i>
+                </div>
+                <h3 class="card-title h4">Aprende Teoría</h3>
+                <p class="card-text text-muted">Domina las reglas de los diptongos, triptongos y hiatos con explicaciones claras y ejemplos prácticos.</p>
+                <div class="mt-4">
+                    <span class="badge bg-primary me-2">12 lecciones</span>
+                    <span class="badge bg-info">30+ ejemplos</span>
+                </div>
+                <a href="{{ url_for('teoria') }}" class="btn btn-gradiente mt-4 w-100">
+                    Comenzar <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4 col-md-6">
+        <div class="card tarjeta-principal h-100 animate__animated animate__fadeInUp" style="animation-delay: 0.2s;">
+            <div class="card-body text-center p-4">
+                <div class="icono-tarjeta mb-4">
+                    <i class="bi bi-controller display-1"></i>
+                </div>
+                <h3 class="card-title h4">Practica Jugando</h3>
+                <p class="card-text text-muted">Pon a prueba tus conocimientos con ejercicios interactivos y gana puntos, medallas y logros.</p>
+                <div class="mt-4">
+                    <span class="badge bg-success me-2">100+ ejercicios</span>
+                    <span class="badge bg-warning">10 niveles</span>
+                </div>
+                <a href="{{ url_for('practica') }}" class="btn btn-gradiente mt-4 w-100">
+                    Practicar <i class="bi bi-joystick"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4 col-md-6">
+        <div class="card tarjeta-principal h-100 animate__animated animate__fadeInUp" style="animation-delay: 0.3s;">
+            <div class="card-body text-center p-4">
+                <div class="icono-tarjeta mb-4">
+                    <i class="bi bi-card-text display-1"></i>
+                </div>
+                <h3 class="card-title h4">Flashcards</h3>
+                <p class="card-text text-muted">Repasa de forma rápida con nuestras tarjetas interactivas. Ideal para estudiar antes de un examen.</p>
+                <div class="mt-4">
+                    <span class="badge bg-danger me-2">100 flashcards</span>
+                    <span class="badge bg-secondary">Modo rápido</span>
+                </div>
+                <a href="{{ url_for('flashcards') }}" class="btn btn-gradiente mt-4 w-100">
+                    Repasar <i class="bi bi-eyeglasses"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Sección de características destacadas -->
+<div class="row mb-5">
+    <div class="col-12">
+        <div class="card bg-light border-0">
+            <div class="card-body p-5">
+                <h3 class="text-center mb-4">
+                    <i class="bi bi-star-fill text-warning"></i>
+                    ¿Por qué aprender con nosotros?
+                    <i class="bi bi-star-fill text-warning"></i>
+                </h3>
+                
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="d-flex align-items-start">
+                            <div class="feature-icon me-3">
+                                <i class="bi bi-trophy-fill text-warning fs-1"></i>
+                            </div>
+                            <div>
+                                <h5>Sistema de Gamificación</h5>
+                                <p class="text-muted">Gana puntos, sube de nivel y desbloquea logros mientras aprendes.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="d-flex align-items-start">
+                            <div class="feature-icon me-3">
+                                <i class="bi bi-graph-up-arrow text-success fs-1"></i>
+                            </div>
+                            <div>
+                                <h5>Progreso Personalizado</h5>
+                                <p class="text-muted">Sigue tu evolución con estadísticas detalladas y recomendaciones.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="d-flex align-items-start">
+                            <div class="feature-icon me-3">
+                                <i class="bi bi-clock-history text-primary fs-1"></i>
+                            </div>
+                            <div>
+                                <h5>Rachas y Desafíos</h5>
+                                <p class="text-muted">Mantén tu racha diaria y enfréntate a nuevos desafíos cada día.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Sección de demostración interactiva -->
+<div class="row mb-5">
+    <div class="col-md-6">
+        <div class="card demo-card h-100">
+            <div class="card-body">
+                <h4><i class="bi bi-magic"></i> Prueba rápida</h4>
+                <p>¿Qué tipo de grupo vocálico tiene la palabra "ciudad"?</p>
+                
+                <div class="opciones-demo mt-4">
+                    <button class="btn btn-outline-primary w-100 mb-2" onclick="verificarDemo('Diptongo')">
+                        Diptongo
+                    </button>
+                    <button class="btn btn-outline-primary w-100 mb-2" onclick="verificarDemo('Triptongo')">
+                        Triptongo
+                    </button>
+                    <button class="btn btn-outline-primary w-100 mb-2" onclick="verificarDemo('Hiato')">
+                        Hiato
+                    </button>
+                </div>
+                
+                <div id="demoFeedback" class="mt-3" style="display: none;"></div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card demo-card h-100">
+            <div class="card-body">
+                <h4><i class="bi bi-bar-chart"></i> Estadísticas en vivo</h4>
+                
+                <div class="estadisticas-demo">
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>Usuarios activos hoy</span>
+                            <span class="badge bg-primary" id="usuariosActivos">147</span>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>Ejercicios realizados</span>
+                            <span class="badge bg-success" id="ejerciciosHoy">2,847</span>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>Puntuación media</span>
+                            <span class="badge bg-warning" id="puntuacionMedia">850</span>
+                        </div>
+                    </div>
+                    
+                    <div class="progreso-demo mt-4">
+                        <h6>Meta diaria: <span id="metaPorcentaje">75%</span></h6>
+                        <div class="progress" style="height: 10px;">
+                            <div class="progress-bar bg-success" 
+                                 id="barraMeta"
+                                 role="progressbar" 
+                                 style="width: 75%;"
+                                 aria-valuenow="75" 
+                                 aria-valuemin="0" 
+                                 aria-valuemax="100">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Sección de testimonios -->
+<div class="row mb-5">
+    <div class="col-12">
+        <h3 class="text-center mb-4">Lo que dicen nuestros estudiantes</h3>
+        
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <div class="card testimonio-card h-100">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-3">
+                            <img src="https://randomuser.me/api/portraits/women/44.jpg" 
+                                 class="rounded-circle me-3" 
+                                 style="width: 50px; height: 50px; object-fit: cover;">
+                            <div>
+                                <h6 class="mb-0">María González</h6>
+                                <small class="text-muted">Estudiante</small>
+                            </div>
+                        </div>
+                        <p class="mb-0">"Los ejercicios interactivos me ayudaron mucho a entender los diptongos. ¡Ahora me encanta la fonética!"</p>
+                        <div class="mt-2">
+                            <i class="bi bi-star-fill text-warning"></i>
+                            <i class="bi bi-star-fill text-warning"></i>
+                            <i class="bi bi-star-fill text-warning"></i>
+                            <i class="bi bi-star-fill text-warning"></i>
+                            <i class="bi bi-star-fill text-warning"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4 mb-3">
+                <div class="card testimonio-card h-100">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-3">
+                            <img src="https://randomuser.me/api/portraits/men/32.jpg" 
+                                 class="rounded-circle me-3" 
+                                 style="width: 50px; height: 50px; object-fit: cover;">
+                            <div>
+                                <h6 class="mb-0">Carlos Rodríguez</h6>
+                                <small class="text-muted">Profesor</small>
+                            </div>
+                        </div>
+                        <p class="mb-0">"Uso esta plataforma con mis alumnos. Los resultados son increíbles y les encanta competir por puntos."</p>
+                        <div class="mt-2">
+                            <i class="bi bi-star-fill text-warning"></i>
+                            <i class="bi bi-star-fill text-warning"></i>
+                            <i class="bi bi-star-fill text-warning"></i>
+                            <i class="bi bi-star-fill text-warning"></i>
+                            <i class="bi bi-star-half text-warning"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4 mb-3">
+                <div class="card testimonio-card h-100">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-3">
+                            <img src="https://randomuser.me/api/portraits/women/68.jpg" 
+                                 class="rounded-circle me-3" 
+                                 style="width: 50px; height: 50px; object-fit: cover;">
+                            <div>
+                                <h6 class="mb-0">Ana Martínez</h6>
+                                <small class="text-muted">Escritora</small>
+                            </div>
+                        </div>
+                        <p class="mb-0">"Como escritora, necesitaba mejorar mi ortografía. Esta plataforma ha sido fundamental en mi aprendizaje."</p>
+                        <div class="mt-2">
+                            <i class="bi bi-star-fill text-warning"></i>
+                            <i class="bi bi-star-fill text-warning"></i>
+                            <i class="bi bi-star-fill text-warning"></i>
+                            <i class="bi bi-star-fill text-warning"></i>
+                            <i class="bi bi-star-fill text-warning"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Sección de call-to-action -->
+<div class="row">
+    <div class="col-12">
+        <div class="card cta-card text-white">
+            <div class="card-body p-5 text-center">
+                <h2 class="mb-4">¿Listo para convertirte en un experto?</h2>
+                <p class="lead mb-4">Únete a miles de estudiantes que ya están mejorando su español</p>
+                
+                {% if not current_user.is_authenticated %}
+                <div class="d-flex justify-content-center gap-3">
+                    <a href="{{ url_for('registro') }}" class="btn btn-light btn-lg px-5">
+                        <i class="bi bi-person-plus"></i> Regístrate gratis
+                    </a>
+                    <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-lg px-5">
+                        <i class="bi bi-box-arrow-in-right"></i> Inicia sesión
+                    </a>
+                </div>
+                {% else %}
+                <a href="{{ url_for('practica') }}" class="btn btn-light btn-lg px-5">
+                    <i class="bi bi-controller"></i> Continuar practicando
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Animación de escritura automática
+document.addEventListener('DOMContentLoaded', function() {
+    const textos = [
+        '🎯 Domina los diptongos',
+        '📚 Aprende fonética',
+        '🏆 Gana medallas',
+        '⭐ Sube de nivel',
+        '🎮 Juega aprendiendo'
+    ];
+    
+    let index = 0;
+    const elemento = document.querySelector('.typing-text');
+    
+    if (elemento) {
+        function cambiarTexto() {
+            elemento.style.opacity = '0';
+            setTimeout(() => {
+                elemento.textContent = textos[index];
+                elemento.style.opacity = '1';
+                index = (index + 1) % textos.length;
+            }, 500);
+        }
+        
+        setInterval(cambiarTexto, 3000);
+    }
+    
+    // Actualizar estadísticas en tiempo real
+    actualizarEstadisticas();
+    setInterval(actualizarEstadisticas, 10000);
+});
+
+// Función para verificar demo
+function verificarDemo(respuesta) {
+    const feedback = document.getElementById('demoFeedback');
+    
+    if (respuesta === 'Diptongo') {
+        feedback.innerHTML = `
+            <div class="alert alert-success animate__animated animate__bounceIn">
+                <i class="bi bi-check-circle-fill"></i> ¡Correcto! "ciudad" tiene un diptongo homogéneo (iu).
+            </div>
+        `;
+        feedback.style.display = 'block';
+        
+        // Mostrar confeti
+        confetiEfecto('victoria');
+    } else {
+        feedback.innerHTML = `
+            <div class="alert alert-danger animate__animated animate__shake">
+                <i class="bi bi-x-circle-fill"></i> Incorrecto. "ciudad" tiene un diptongo homogéneo (iu).
+            </div>
+        `;
+        feedback.style.display = 'block';
+    }
+    
+    // Ocultar después de 3 segundos
+    setTimeout(() => {
+        feedback.style.display = 'none';
+    }, 3000);
+}
+
+// Actualizar estadísticas simuladas
+function actualizarEstadisticas() {
+    const usuariosActivos = Math.floor(Math.random() * 100) + 100;
+    const ejerciciosHoy = Math.floor(Math.random() * 1000) + 2000;
+    const puntuacionMedia = Math.floor(Math.random() * 200) + 750;
+    const metaPorcentaje = Math.floor(Math.random() * 30) + 60;
+    
+    document.getElementById('usuariosActivos').textContent = usuariosActivos;
+    document.getElementById('ejerciciosHoy').textContent = ejerciciosHoy.toLocaleString();
+    document.getElementById('puntuacionMedia').textContent = puntuacionMedia;
+    document.getElementById('metaPorcentaje').textContent = metaPorcentaje + '%';
+    
+    const barraMeta = document.getElementById('barraMeta');
+    barraMeta.style.width = metaPorcentaje + '%';
+    barraMeta.setAttribute('aria-valuenow', metaPorcentaje);
+    
+    // Cambiar color según progreso
+    if (metaPorcentaje >= 80) {
+        barraMeta.className = 'progress-bar bg-success';
+    } else if (metaPorcentaje >= 50) {
+        barraMeta.className = 'progress-bar bg-warning';
+    } else {
+        barraMeta.className = 'progress-bar bg-danger';
+    }
+}
+
+// Efecto de confeti simplificado
+function confetiEfecto(tipo) {
+    if (typeof confetiEfecto !== 'function') {
+        console.log('¡Efecto de celebración!');
+    }
+}
+</script>
+
+<style>
+/* Estilos adicionales específicos del index */
+.texto-gradiente {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.tarjeta-principal {
+    border: none;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+    overflow: hidden;
+    position: relative;
+}
+
+.tarjeta-principal::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 5px;
+    background: linear-gradient(90deg, #667eea, #764ba2);
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+}
+
+.tarjeta-principal:hover::before {
+    transform: translateX(0);
+}
+
+.tarjeta-principal:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 20px 40px rgba(102, 126, 234, 0.3);
+}
+
+.icono-tarjeta i {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-size: 4rem;
+    transition: all 0.3s ease;
+}
+
+.tarjeta-principal:hover .icono-tarjeta i {
+    transform: scale(1.1) rotate(5deg);
+}
+
+.demo-card {
+    border: none;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+    background: linear-gradient(135deg, #fff, #f8f9fa);
+}
+
+.demo-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(102, 126, 234, 0.2);
+}
+
+.testimonio-card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    transition: all 0.3s ease;
+}
+
+.testimonio-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+.cta-card {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border: none;
+    border-radius: 30px;
+    box-shadow: 0 20px 40px rgba(102, 126, 234, 0.3);
+    overflow: hidden;
+    position: relative;
+}
+
+.cta-card::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 50%);
+    animation: rotate 20s linear infinite;
+}
+
+@keyframes rotate {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.feature-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.typing-text {
+    display: inline-block;
+    transition: opacity 0.5s ease;
+    border-right: 3px solid white;
+    padding-right: 10px;
+    animation: blink 1s step-end infinite;
+}
+
+@keyframes blink {
+    from, to {
+        border-color: transparent;
+    }
+    50% {
+        border-color: white;
+    }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .display-5 {
+        font-size: 2rem;
+    }
+    
+    .cta-card .btn-lg {
+        display: block;
+        width: 100%;
+        margin: 10px 0;
+    }
+    
+    .d-flex.justify-content-center.gap-3 {
+        flex-direction: column;
+        gap: 0.5rem !important;
+    }
+}
+
+/* Animación para las tarjetas */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate__fadeInUp {
+    animation: fadeInUp 0.6s ease forwards;
+}
+
+/* Efecto hover para botones */
+.btn-gradiente {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border: none;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-gradiente::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.3), transparent);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.btn-gradiente:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+    color: white;
+}
+
+.btn-gradiente:hover::after {
+    opacity: 1;
+}
+</style>
+{% endblock %}

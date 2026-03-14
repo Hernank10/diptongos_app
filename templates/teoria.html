@@ -1,0 +1,867 @@
+{% extends "base.html" %}
+
+{% block title %}Teoría - Fonética Española{% endblock %}
+
+{% block hero_title %}
+    <i class="bi bi-book"></i> Fundamentos de Fonética
+{% endblock %}
+
+{% block hero_subtitle %}
+    Aprende las reglas esenciales para dominar los diptongos, triptongos y hiatos del español
+{% endblock %}
+
+{% block content %}
+<!-- Barra de progreso de lectura -->
+<div class="reading-progress-container">
+    <div class="reading-progress-bar" id="readingProgress"></div>
+</div>
+
+<!-- Índice rápido -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card teoria-card animate__animated animate__fadeInDown">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <i class="bi bi-list-ul"></i> Índice rápido
+                </h5>
+                <div class="row g-2">
+                    <div class="col-md-3 col-6">
+                        <a href="#vocales" class="btn btn-outline-primary w-100">
+                            <i class="bi bi-alphabet"></i> Vocales
+                        </a>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <a href="#diptongos" class="btn btn-outline-primary w-100">
+                            <i class="bi bi-symmetry-horizontal"></i> Diptongos
+                        </a>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <a href="#triptongos" class="btn btn-outline-primary w-100">
+                            <i class="bi bi-three-dots"></i> Triptongos
+                        </a>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <a href="#hiatos" class="btn btn-outline-primary w-100">
+                            <i class="bi bi-symmetry-vertical"></i> Hiatos
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Sección de vocales -->
+<div class="row mb-5" id="vocales">
+    <div class="col-12">
+        <div class="card teoria-card animate__animated animate__fadeInUp">
+            <div class="card-header bg-transparent border-0">
+                <h3 class="card-title">
+                    <i class="bi bi-alphabet text-primary"></i> Las Vocales en Español
+                </h3>
+                <p class="text-muted">Clasificación según su abertura y tonicidad</p>
+            </div>
+            <div class="card-body">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="vocales-container p-4 rounded-4">
+                            <h4 class="text-center mb-4">Vocales Abiertas (Fuertes)</h4>
+                            <div class="d-flex justify-content-around mb-4">
+                                <div class="vocal-card animate__animated animate__pulse">
+                                    <span class="vocal">A</span>
+                                    <small class="text-muted">/a/</small>
+                                </div>
+                                <div class="vocal-card animate__animated animate__pulse" style="animation-delay: 0.2s;">
+                                    <span class="vocal">E</span>
+                                    <small class="text-muted">/e/</small>
+                                </div>
+                                <div class="vocal-card animate__animated animate__pulse" style="animation-delay: 0.4s;">
+                                    <span class="vocal">O</span>
+                                    <small class="text-muted">/o/</small>
+                                </div>
+                            </div>
+                            <div class="caracteristicas">
+                                <span class="badge bg-primary">Abiertas</span>
+                                <span class="badge bg-info ms-2">Tónicas</span>
+                                <p class="mt-3 mb-0">Son las vocales que requieren mayor abertura de la boca y pueden ser tónicas (con acento).</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="vocales-container p-4 rounded-4">
+                            <h4 class="text-center mb-4">Vocales Cerradas (Débiles)</h4>
+                            <div class="d-flex justify-content-around mb-4">
+                                <div class="vocal-card animate__animated animate__pulse">
+                                    <span class="vocal">I</span>
+                                    <small class="text-muted">/i/</small>
+                                </div>
+                                <div class="vocal-card animate__animated animate__pulse" style="animation-delay: 0.2s;">
+                                    <span class="vocal">U</span>
+                                    <small class="text-muted">/u/</small>
+                                </div>
+                                <div class="vocal-card animate__animated animate__pulse" style="animation-delay: 0.4s;">
+                                    <span class="vocal vocal-especial">Ü</span>
+                                    <small class="text-muted">/u/ (con diéresis)</small>
+                                </div>
+                            </div>
+                            <div class="caracteristicas">
+                                <span class="badge bg-success">Cerradas</span>
+                                <span class="badge bg-warning ms-2">Átonas</span>
+                                <p class="mt-3 mb-0">Requieren menor abertura. Pueden ser tónicas cuando llevan tilde (í, ú) formando hiato.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabla comparativa -->
+                <div class="table-responsive mt-4">
+                    <table class="table table-hover tabla-teoria">
+                        <thead>
+                            <tr>
+                                <th>Tipo</th>
+                                <th>Vocales</th>
+                                <th>Características</th>
+                                <th>Ejemplos</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="badge bg-primary">Abiertas</span></td>
+                                <td><span class="h5">a, e, o</span></td>
+                                <td>Pueden ser tónicas (á, é, ó) y formar hiatos entre sí</td>
+                                <td><code>ca-<strong>í</strong>-da</code>, <code>le-<strong>ó</strong>-n</code></td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge bg-success">Cerradas</span></td>
+                                <td><span class="h5">i, u</span></td>
+                                <td>Forman diptongos con abiertas. Con tilde (í, ú) forman hiato</td>
+                                <td><code>c<strong>iu</strong>dad</code>, <code>R<strong>aú</strong>l</code></td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge bg-warning">Especial</span></td>
+                                <td><span class="h5">ü</span></td>
+                                <td>Diéresis: indica que la u se pronuncia en güe, güi</td>
+                                <td><code>ping<strong>üi</strong>no</code>, <code>verg<strong>üe</strong>nza</code></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Sección de diptongos -->
+<div class="row mb-5" id="diptongos">
+    <div class="col-12">
+        <div class="card teoria-card animate__animated animate__fadeInUp">
+            <div class="card-header bg-transparent border-0">
+                <h3 class="card-title">
+                    <i class="bi bi-symmetry-horizontal text-success"></i> Los Diptongos
+                </h3>
+                <p class="text-muted">Unión de dos vocales en una misma sílaba</p>
+            </div>
+            <div class="card-body">
+                <!-- Regla principal -->
+                <div class="alert alert-info regla-destacada">
+                    <i class="bi bi-info-circle-fill"></i>
+                    <strong>Regla fundamental:</strong> Diptongo = Vocal abierta + cerrada, cerrada + abierta, o dos cerradas
+                </div>
+
+                <!-- Tipos de diptongos -->
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="tipo-card diptongo-creciente">
+                            <div class="tipo-header">
+                                <span class="badge bg-success">Creciente</span>
+                                <h5 class="mt-2">Cerrada + Abierta</h5>
+                            </div>
+                            <div class="tipo-body">
+                                <div class="patron mb-3">
+                                    <span class="vocal-mini text-success">i, u</span>
+                                    <i class="bi bi-arrow-right"></i>
+                                    <span class="vocal-mini text-primary">a, e, o</span>
+                                </div>
+                                <div class="ejemplos">
+                                    <span class="ejemplo-badge">ia: <strong>via</strong>je</span>
+                                    <span class="ejemplo-badge">ie: v<strong>ie</strong>jo</span>
+                                    <span class="ejemplo-badge">io: camb<strong>io</strong></span>
+                                    <span class="ejemplo-badge">ua: ag<strong>ua</strong></span>
+                                    <span class="ejemplo-badge">ue: f<strong>ue</strong>go</span>
+                                    <span class="ejemplo-badge">uo: antig<strong>uo</strong></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="tipo-card diptongo-decreciente">
+                            <div class="tipo-header">
+                                <span class="badge bg-primary">Decreciente</span>
+                                <h5 class="mt-2">Abierta + Cerrada</h5>
+                            </div>
+                            <div class="tipo-body">
+                                <div class="patron mb-3">
+                                    <span class="vocal-mini text-primary">a, e, o</span>
+                                    <i class="bi bi-arrow-right"></i>
+                                    <span class="vocal-mini text-success">i, u</span>
+                                </div>
+                                <div class="ejemplos">
+                                    <span class="ejemplo-badge">ai: <strong>ai</strong>re</span>
+                                    <span class="ejemplo-badge">au: c<strong>au</strong>sa</span>
+                                    <span class="ejemplo-badge">ei: r<strong>ei</strong>no</span>
+                                    <span class="ejemplo-badge">eu: d<strong>eu</strong>da</span>
+                                    <span class="ejemplo-badge">oi: h<strong>oy</strong></span>
+                                    <span class="ejemplo-badge">ou: b<strong>ou</strong></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="tipo-card diptongo-homogeneo">
+                            <div class="tipo-header">
+                                <span class="badge bg-warning">Homogéneo</span>
+                                <h5 class="mt-2">Cerrada + Cerrada</h5>
+                            </div>
+                            <div class="tipo-body">
+                                <div class="patron mb-3">
+                                    <span class="vocal-mini text-success">i, u</span>
+                                    <i class="bi bi-arrow-right"></i>
+                                    <span class="vocal-mini text-success">i, u</span>
+                                </div>
+                                <div class="ejemplos">
+                                    <span class="ejemplo-badge">iu: c<strong>iu</strong>dad</span>
+                                    <span class="ejemplo-badge">ui: r<strong>ui</strong>do</span>
+                                    <span class="ejemplo-badge">iu: v<strong>iu</strong>da</span>
+                                    <span class="ejemplo-badge">ui: c<strong>ui</strong>dado</span>
+                                </div>
+                                <div class="nota mt-2">
+                                    <small class="text-muted">⚠️ La combinación "ui" se pronuncia como una sola sílaba</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Casos especiales con Y -->
+                <div class="caso-especial mt-4 p-4 rounded-4">
+                    <h5><i class="bi bi-star-fill text-warning"></i> La letra Y como vocal</h5>
+                    <p>Al final de palabra, la <strong>y</strong> funciona como vocal y puede formar diptongo:</p>
+                    <div class="row">
+                        <div class="col-md-3 col-6">
+                            <code><strong>Uruguay</strong> (ua + y)</code>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <code><strong>Paraguay</strong> (ua + y)</code>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <code><strong>rey</strong> (ey)</code>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <code><strong>muy</strong> (uy)</code>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Sección de triptongos -->
+<div class="row mb-5" id="triptongos">
+    <div class="col-12">
+        <div class="card teoria-card animate__animated animate__fadeInUp">
+            <div class="card-header bg-transparent border-0">
+                <h3 class="card-title">
+                    <i class="bi bi-three-dots text-info"></i> Los Triptongos
+                </h3>
+                <p class="text-muted">Tres vocales en una misma sílaba</p>
+            </div>
+            <div class="card-body">
+                <div class="regla-destacada alert alert-warning">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                    <strong>Estructura fija:</strong> Vocal cerrada + abierta + cerrada (C + A + C)
+                </div>
+
+                <div class="row align-items-center">
+                    <div class="col-lg-6">
+                        <div class="triptongo-diagrama text-center p-4">
+                            <div class="d-flex justify-content-center align-items-center">
+                                <span class="vocal-grande text-success">i</span>
+                                <i class="bi bi-plus fs-1 mx-3 text-muted"></i>
+                                <span class="vocal-grande text-primary">a</span>
+                                <i class="bi bi-plus fs-1 mx-3 text-muted"></i>
+                                <span class="vocal-grande text-success">i</span>
+                            </div>
+                            <p class="mt-3">Ejemplo: <strong>estudiáis</strong> (i + á + i)</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="tabla-ejemplos">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Combinación</th>
+                                        <th>Ejemplo</th>
+                                        <th>Separación</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><span class="badge bg-info">iai</span></td>
+                                        <td>estudiáis</td>
+                                        <td>es-tu-diáis</td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="badge bg-info">iei</span></td>
+                                        <td>limpiéis</td>
+                                        <td>lim-piéis</td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="badge bg-info">uai</span></td>
+                                        <td>Uruguay</td>
+                                        <td>U-ru-guay</td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="badge bg-info">uei</span></td>
+                                        <td>averigüéis</td>
+                                        <td>a-ve-ri-güéis</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert alert-secondary mt-4">
+                    <i class="bi bi-lightbulb"></i>
+                    <strong>Consejo:</strong> Los triptongos siempre llevan tilde en la vocal abierta cuando corresponde por las reglas de acentuación.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Sección de hiatos -->
+<div class="row mb-5" id="hiatos">
+    <div class="col-12">
+        <div class="card teoria-card animate__animated animate__fadeInUp">
+            <div class="card-header bg-transparent border-0">
+                <h3 class="card-title">
+                    <i class="bi bi-symmetry-vertical text-danger"></i> Los Hiatos
+                </h3>
+                <p class="text-muted">Dos vocales que se separan en sílabas diferentes</p>
+            </div>
+            <div class="card-body">
+                <!-- Tipos de hiato -->
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="hiato-card">
+                            <div class="hiato-icon">
+                                <i class="bi bi-1-square-fill"></i>
+                            </div>
+                            <h5>Hiato Simple</h5>
+                            <p class="text-muted small">Dos vocales abiertas diferentes</p>
+                            <div class="ejemplos-hiato">
+                                <span class="badge bg-secondary">ae</span> ca<strong>e</strong>r
+                                <br>
+                                <span class="badge bg-secondary">ao</span> c<strong>ao</strong>s
+                                <br>
+                                <span class="badge bg-secondary">ea</span> l<strong>ea</strong>l
+                                <br>
+                                <span class="badge bg-secondary">eo</span> p<strong>eo</strong>r
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="hiato-card">
+                            <div class="hiato-icon">
+                                <i class="bi bi-2-square-fill"></i>
+                            </div>
+                            <h5>Hiato Acentual</h5>
+                            <p class="text-muted small">Vocal cerrada tónica + abierta</p>
+                            <div class="ejemplos-hiato">
+                                <span class="badge bg-secondary">ía</span> M<strong>arí</strong>a
+                                <br>
+                                <span class="badge bg-secondary">íe</span> r<strong>íe</strong>
+                                <br>
+                                <span class="badge bg-secondary">ío</span> r<strong>ío</strong>
+                                <br>
+                                <span class="badge bg-secondary">úe</span> acent<strong>úe</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="hiato-card">
+                            <div class="hiato-icon">
+                                <i class="bi bi-3-square-fill"></i>
+                            </div>
+                            <h5>Hiato con Diéresis</h5>
+                            <p class="text-muted small">La ü separa las vocales</p>
+                            <div class="ejemplos-hiato">
+                                <span class="badge bg-secondary">güe</span> pin<strong>güi</strong>no
+                                <br>
+                                <span class="badge bg-secondary">güi</span> ver<strong>güe</strong>nza
+                                <br>
+                                <span class="badge bg-secondary">güe</span> bilin<strong>güe</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reglas de acentuación -->
+                <div class="acentuacion-rules mt-4 p-4 rounded-4">
+                    <h5><i class="bi bi-exclamation-circle"></i> Reglas de acentuación en hiatos</h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <ul class="list-unstyled">
+                                <li><i class="bi bi-check-circle-fill text-success"></i> La vocal cerrada tónica SIEMPRE lleva tilde</li>
+                                <li><i class="bi bi-check-circle-fill text-success"></i> Ejemplo: <strong>país</strong> (pa-ís), <strong>raíz</strong> (ra-íz)</li>
+                                <li><i class="bi bi-check-circle-fill text-success"></i> <strong>día</strong> (dí-a), <strong>María</strong> (Ma-rí-a)</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <ul class="list-unstyled">
+                                <li><i class="bi bi-x-circle-fill text-danger"></i> Dos abiertas siguen reglas generales</li>
+                                <li><i class="bi bi-x-circle-fill text-danger"></i> Ejemplo: <strong>león</strong> (le-ón) lleva tilde por aguda</li>
+                                <li><i class="bi bi-x-circle-fill text-danger"></i> <strong>caótico</strong> (ca-ó-ti-co) lleva tilde por esdrújula</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Sección de ejercicios prácticos -->
+<div class="row mb-5">
+    <div class="col-12">
+        <div class="card teoria-card bg-light">
+            <div class="card-body text-center p-5">
+                <h4><i class="bi bi-pencil-square"></i> ¿Listo para practicar?</h4>
+                <p class="lead">Pon a prueba lo que has aprendido con nuestros ejercicios interactivos</p>
+                <a href="{{ url_for('practica') }}" class="btn btn-primary btn-lg">
+                    <i class="bi bi-controller"></i> Ir a la práctica
+                </a>
+                <a href="{{ url_for('flashcards') }}" class="btn btn-outline-primary btn-lg ms-2">
+                    <i class="bi bi-card-text"></i> Flashcards
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Botón para volver arriba -->
+<button onclick="scrollToTop()" class="btn btn-primary btn-flotante" id="btnArriba">
+    <i class="bi bi-arrow-up"></i>
+</button>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Barra de progreso de lectura
+window.addEventListener('scroll', function() {
+    const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+    const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+    const scrolled = (winScroll / height) * 100;
+    document.getElementById('readingProgress').style.width = scrolled + '%';
+});
+
+// Botón volver arriba
+window.addEventListener('scroll', function() {
+    const btnArriba = document.getElementById('btnArriba');
+    if (window.scrollY > 300) {
+        btnArriba.classList.add('show');
+    } else {
+        btnArriba.classList.remove('show');
+    }
+});
+
+function scrollToTop() {
+    window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+    });
+}
+
+// Animaciones al hacer scroll
+const observerOptions = {
+    threshold: 0.1,
+    rootMargin: '0px 0px -50px 0px'
+};
+
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            entry.target.classList.add('animate__animated', 'animate__fadeInUp');
+            observer.unobserve(entry.target);
+        }
+    });
+}, observerOptions);
+
+document.querySelectorAll('.tipo-card, .hiato-card, .vocales-container').forEach(card => {
+    observer.observe(card);
+});
+
+// Resaltar sección activa en el índice
+window.addEventListener('scroll', function() {
+    const sections = document.querySelectorAll('[id]');
+    const scrollPosition = window.scrollY + 100;
+    
+    sections.forEach(section => {
+        const sectionTop = section.offsetTop;
+        const sectionBottom = sectionTop + section.offsetHeight;
+        
+        if (scrollPosition >= sectionTop && scrollPosition < sectionBottom) {
+            const correspondingLink = document.querySelector(`a[href="#${section.id}"]`);
+            if (correspondingLink) {
+                document.querySelectorAll('.btn-outline-primary').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                correspondingLink.classList.add('active');
+            }
+        }
+    });
+});
+
+// Tooltips para ejemplos
+var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+tooltipTriggerList.map(function(tooltipTriggerEl) {
+    return new bootstrap.Tooltip(tooltipTriggerEl);
+});
+
+// Efecto hover en vocales
+document.querySelectorAll('.vocal-card').forEach(card => {
+    card.addEventListener('mouseenter', function() {
+        this.style.transform = 'scale(1.1) rotate(5deg)';
+    });
+    
+    card.addEventListener('mouseleave', function() {
+        this.style.transform = 'scale(1) rotate(0)';
+    });
+});
+</script>
+
+<style>
+/* Estilos específicos de teoría */
+.reading-progress-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: transparent;
+    z-index: 9999;
+}
+
+.reading-progress-bar {
+    height: 4px;
+    background: linear-gradient(90deg, #667eea, #764ba2);
+    width: 0%;
+    transition: width 0.1s ease;
+}
+
+.teoria-card {
+    border: none;
+    border-radius: 30px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.05);
+    transition: all 0.3s ease;
+    overflow: hidden;
+}
+
+.teoria-card:hover {
+    box-shadow: 0 30px 50px rgba(102, 126, 234, 0.15);
+}
+
+.vocales-container {
+    background: linear-gradient(135deg, #f8f9fa, #ffffff);
+    border: 2px solid transparent;
+    transition: all 0.3s ease;
+}
+
+.vocales-container:hover {
+    border-color: #667eea;
+}
+
+.vocal-card {
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.vocal-card .vocal {
+    font-size: 2rem;
+    font-weight: bold;
+    line-height: 1;
+}
+
+.vocal-card small {
+    color: rgba(255,255,255,0.8);
+    font-size: 0.7rem;
+}
+
+.vocal-especial {
+    position: relative;
+}
+
+.vocal-especial::after {
+    content: '¨';
+    position: absolute;
+    top: -10px;
+    right: -10px;
+    font-size: 1.5rem;
+}
+
+.tipo-card {
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+    transition: all 0.3s ease;
+    height: 100%;
+}
+
+.tipo-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 30px rgba(102, 126, 234, 0.2);
+}
+
+.diptongo-creciente .tipo-header {
+    background: linear-gradient(135deg, #28a745, #20c997);
+    color: white;
+    padding: 1rem;
+}
+
+.diptongo-decreciente .tipo-header {
+    background: linear-gradient(135deg, #007bff, #6610f2);
+    color: white;
+    padding: 1rem;
+}
+
+.diptongo-homogeneo .tipo-header {
+    background: linear-gradient(135deg, #ffc107, #fd7e14);
+    color: white;
+    padding: 1rem;
+}
+
+.tipo-body {
+    padding: 1.5rem;
+    background: white;
+}
+
+.patron {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+}
+
+.vocal-mini {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+}
+
+.vocal-mini.text-success {
+    background: rgba(40, 167, 69, 0.1);
+    color: #28a745;
+}
+
+.vocal-mini.text-primary {
+    background: rgba(0, 123, 255, 0.1);
+    color: #007bff;
+}
+
+.ejemplos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+}
+
+.ejemplo-badge {
+    background: #f8f9fa;
+    padding: 5px 15px;
+    border-radius: 50px;
+    font-size: 0.9rem;
+    border: 1px solid #dee2e6;
+}
+
+.hiato-card {
+    background: white;
+    border-radius: 15px;
+    padding: 2rem 1rem;
+    text-align: center;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+    transition: all 0.3s ease;
+    height: 100%;
+}
+
+.hiato-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 30px rgba(220, 53, 69, 0.15);
+}
+
+.hiato-icon i {
+    font-size: 3rem;
+    color: #dc3545;
+    margin-bottom: 1rem;
+}
+
+.ejemplos-hiato {
+    margin-top: 1rem;
+    line-height: 2;
+}
+
+.regla-destacada {
+    border-radius: 15px;
+    border-left: 5px solid;
+}
+
+.triptongo-diagrama {
+    background: linear-gradient(135deg, #f8f9fa, #ffffff);
+    border-radius: 20px;
+}
+
+.vocal-grande {
+    font-size: 3rem;
+    font-weight: bold;
+    width: 80px;
+    height: 80px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+}
+
+.vocal-grande.text-success {
+    background: rgba(40, 167, 69, 0.1);
+    color: #28a745;
+}
+
+.vocal-grande.text-primary {
+    background: rgba(0, 123, 255, 0.1);
+    color: #007bff;
+}
+
+.acentuacion-rules {
+    background: linear-gradient(135deg, #fff3cd, #fff8e7);
+    border: 1px solid #ffc107;
+}
+
+.btn-flotante {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+    z-index: 999;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+.btn-flotante.show {
+    opacity: 1;
+    visibility: visible;
+}
+
+.btn-flotante:hover {
+    transform: translateY(-5px);
+}
+
+.tabla-teoria th {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border: none;
+}
+
+.tabla-teoria td {
+    vertical-align: middle;
+}
+
+.caso-especial {
+    background: linear-gradient(135deg, #f1f9ff, #e3f2fd);
+    border: 1px solid #90caf9;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .vocal-card {
+        width: 60px;
+        height: 60px;
+    }
+    
+    .vocal-card .vocal {
+        font-size: 1.5rem;
+    }
+    
+    .vocal-grande {
+        font-size: 2rem;
+        width: 60px;
+        height: 60px;
+    }
+    
+    .btn-flotante {
+        bottom: 20px;
+        right: 20px;
+    }
+    
+    .teoria-card .card-body {
+        padding: 1.5rem !important;
+    }
+}
+
+/* Animaciones adicionales */
+@keyframes slideInLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes slideInRight {
+    from {
+        opacity: 0;
+        transform: translateX(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.animate__slideInLeft {
+    animation: slideInLeft 0.6s ease forwards;
+}
+
+.animate__slideInRight {
+    animation: slideInRight 0.6s ease forwards;
+}
+</style>
+{% endblock %}

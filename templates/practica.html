@@ -1,0 +1,699 @@
+{% extends "base.html" %}
+
+{% block title %}Práctica - Fonética Española{% endblock %}
+
+{% block hero_title %}
+    <i class="bi bi-controller"></i> Modo Práctica
+{% endblock %}
+
+{% block hero_subtitle %}
+    Pon a prueba tus conocimientos y conviértete en un maestro de la fonética
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-10 mx-auto">
+        <!-- Panel de control de la práctica -->
+        <div class="card practice-control-panel mb-4 animate__animated animate__fadeInDown">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-3 mb-3 mb-md-0">
+                        <div class="d-flex align-items-center">
+                            <div class="stat-item me-3">
+                                <span class="text-muted small">Nivel</span>
+                                <h4 class="mb-0 text-primary" id="nivelActual">{{ current_user.nivel }}</h4>
+                            </div>
+                            <div class="stat-item">
+                                <span class="text-muted small">XP</span>
+                                <h4 class="mb-0 text-success" id="xpActual">{{ current_user.experiencia }}</h4>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6 mb-3 mb-md-0">
+                        <div class="progress-container">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span class="text-muted small">Progreso de la sesión</span>
+                                <span class="text-primary small" id="progresoContador">0/{{ ejercicios|length }}</span>
+                            </div>
+                            <div class="progress" style="height: 12px;">
+                                <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                                     id="barraProgreso" 
+                                     role="progressbar" 
+                                     style="width: 0%"
+                                     aria-valuenow="0" 
+                                     aria-valuemin="0" 
+                                     aria-valuemax="100">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-3">
+                        <div class="d-flex justify-content-around">
+                            <div class="text-center">
+                                <i class="bi bi-star-fill text-warning"></i>
+                                <h5 class="mb-0" id="puntosSesion">0</h5>
+                                <small class="text-muted">Puntos</small>
+                            </div>
+                            <div class="text-center">
+                                <i class="bi bi-fire text-danger"></i>
+                                <h5 class="mb-0" id="rachaActual">{{ current_user.racha_actual }}</h5>
+                                <small class="text-muted">Racha</small>
+                            </div>
+                            <div class="text-center">
+                                <i class="bi bi-check-circle-fill text-success"></i>
+                                <h5 class="mb-0" id="aciertosSesion">0</h5>
+                                <small class="text-muted">Aciertos</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tarjeta del ejercicio actual -->
+        <div class="card practice-card animate__animated animate__fadeInUp" id="tarjetaEjercicio">
+            <div class="card-body p-5">
+                <!-- Encabezado del ejercicio -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <span class="badge bg-primary me-2" id="dificultadBadge">Fácil</span>
+                        <span class="badge bg-secondary" id="contadorEjercicio">1/{{ ejercicios|length }}</span>
+                    </div>
+                    <div class="temporizador-placeholder">
+                        <!-- El temporizador se insertará aquí -->
+                    </div>
+                </div>
+
+                <!-- Palabra a analizar -->
+                <div class="text-center mb-5">
+                    <h1 class="display-1 fw-bold palabra-ejercicio" id="palabraEjercicio">
+                        Cargando...
+                    </h1>
+                    
+                    <!-- Pista -->
+                    <div class="pista-container mt-3" id="pistaContainer" style="display: none;">
+                        <div class="alert alert-info d-inline-block">
+                            <i class="bi bi-lightbulb"></i>
+                            <span id="pistaEjercicio"></span>
+                        </div>
+                    </div>
+                    
+                    <!-- Botón de pista -->
+                    <button class="btn btn-outline-warning btn-sm mt-2" onclick="mostrarPista()" id="btnPista">
+                        <i class="bi bi-lightbulb"></i> ¿Necesitas una pista?
+                    </button>
+                </div>
+
+                <!-- Opciones de respuesta -->
+                <div class="row g-4 justify-content-center" id="opcionesContainer">
+                    <!-- Las opciones se cargarán dinámicamente -->
+                </div>
+
+                <!-- Feedback de respuesta -->
+                <div id="feedbackContainer" class="mt-4" style="display: none;">
+                    <!-- Feedback dinámico -->
+                </div>
+
+                <!-- Botones de acción -->
+                <div class="d-flex justify-content-between mt-4">
+                    <button class="btn btn-outline-secondary" onclick="renderizarEjercicios" id="btnReiniciar" style="display: none;">
+                        <i class="bi bi-arrow-counterclockwise"></i> Reiniciar
+                    </button>
+                    <button class="btn btn-primary ms-auto" onclick="siguienteEjercicio()" id="btnSiguiente" style="display: none;">
+                        Siguiente <i class="bi bi-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Estadísticas de la sesión -->
+        <div class="row mt-4 g-4">
+            <div class="col-md-3 col-6">
+                <div class="card stat-card text-center">
+                    <div class="card-body">
+                        <i class="bi bi-check-circle-fill text-success fs-1"></i>
+                        <h3 class="mt-2" id="estadisticaCorrectas">0</h3>
+                        <small class="text-muted">Correctas</small>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-3 col-6">
+                <div class="card stat-card text-center">
+                    <div class="card-body">
+                        <i class="bi bi-x-circle-fill text-danger fs-1"></i>
+                        <h3 class="mt-2" id="estadisticaIncorrectas">0</h3>
+                        <small class="text-muted">Incorrectas</small>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-3 col-6">
+                <div class="card stat-card text-center">
+                    <div class="card-body">
+                        <i class="bi bi-clock-history text-info fs-1"></i>
+                        <h3 class="mt-2" id="tiempoPromedio">0.0s</h3>
+                        <small class="text-muted">Tiempo promedio</small>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-3 col-6">
+                <div class="card stat-card text-center">
+                    <div class="card-body">
+                        <i class="bi bi-trophy-fill text-warning fs-1"></i>
+                        <h3 class="mt-2" id="precision">0%</h3>
+                        <small class="text-muted">Precisión</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sección de consejos -->
+        <div class="card mt-4 bg-light">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h6><i class="bi bi-lightbulb text-warning"></i> Consejo del día:</h6>
+                        <p class="mb-0" id="consejoDiario">
+                            Recuerda: dos vocales cerradas (i, u) juntas siempre forman diptongo.
+                        </p>
+                    </div>
+                    <div class="col-md-4 text-md-end">
+                        <button class="btn btn-sm btn-outline-primary" onclick="cambiarConsejo()">
+                            <i class="bi bi-arrow-repeat"></i> Nuevo consejo
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de fin de práctica -->
+<div class="modal fade" id="finPracticaModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body text-center p-5">
+                <div class="mb-4">
+                    <i class="bi bi-trophy-fill display-1 text-warning"></i>
+                </div>
+                <h3 class="mb-3">¡Práctica Completada!</h3>
+                <p class="lead mb-4">Has completado todos los ejercicios de esta sesión</p>
+                
+                <div class="row mb-4">
+                    <div class="col-4">
+                        <h4 class="text-success" id="totalCorrectas">0</h4>
+                        <small>Correctas</small>
+                    </div>
+                    <div class="col-4">
+                        <h4 class="text-primary" id="totalPuntos">0</h4>
+                        <small>Puntos</small>
+                    </div>
+                    <div class="col-4">
+                        <h4 class="text-info" id="totalPrecision">0%</h4>
+                        <small>Precisión</small>
+                    </div>
+                </div>
+                
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('practica') }}" class="btn btn-primary">
+                        <i class="bi bi-arrow-repeat"></i> Practicar de nuevo
+                    </a>
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-outline-primary">
+                        <i class="bi bi-bar-chart"></i> Ver progreso
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de logro desbloqueado -->
+<div class="modal fade" id="logroModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content text-center">
+            <div class="modal-body p-4">
+                <i class="bi bi-trophy-fill display-1 text-warning mb-3"></i>
+                <h4>¡Logro Desbloqueado!</h4>
+                <p id="logroNombre" class="lead"></p>
+                <button class="btn btn-primary" data-bs-dismiss="modal">¡Genial!</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Datos de ejercicios (pasados desde Flask)
+const ejercicios = {{ ejercicios|tojson }};
+let ejercicioActual = 0;
+let respuestas = [];
+let tiempoInicio = null;
+let puntosSesion = 0;
+let aciertosSesion = 0;
+let tiempoTotal = 0;
+let pistaUsada = false;
+
+// Configuración de consejos
+const consejos = [
+    "Dos vocales cerradas (i, u) juntas siempre forman diptongo",
+    "La tilde en una vocal cerrada (í, ú) rompe el diptongo y forma hiato",
+    "La 'y' al final de palabra funciona como vocal (ej: Uruguay, ley)",
+    "La diéresis (ü) indica que la u se pronuncia (ej: pingüino)",
+    "Tres vocales seguidas pueden ser triptongo si son: cerrada + abierta + cerrada",
+    "Las vocales abiertas son a, e, o; las cerradas son i, u",
+    "Un hiato son dos vocales que se separan en sílabas diferentes",
+    "Los diptongos pueden ser crecientes (ia, ie) o decrecientes (ai, ei)"
+];
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Inicializar primer ejercicio
+    cargarEjercicio(0);
+    
+    // Mostrar consejo aleatorio
+    mostrarConsejoAleatorio();
+});
+
+// ==================== CARGA DE EJERCICIOS ====================
+
+function cargarEjercicio(index) {
+    if (index >= ejercicios.length) {
+        finalizarPractica();
+        return;
+    }
+    
+    const ejercicio = ejercicios[index];
+    ejercicioActual = index;
+    
+    // Actualizar elementos visuales
+    document.getElementById('palabraEjercicio').textContent = ejercicio.palabra;
+    document.getElementById('pistaEjercicio').textContent = ejercicio.pista || 'Sin pista disponible';
+    document.getElementById('contadorEjercicio').textContent = `${index + 1}/${ejercicios.length}`;
+    document.getElementById('progresoContador').textContent = `${index}/${ejercicios.length}`;
+    
+    // Actualizar badge de dificultad
+    const dificultadBadge = document.getElementById('dificultadBadge');
+    dificultadBadge.textContent = ejercicio.dificultad.toUpperCase();
+    dificultadBadge.className = 'badge ';
+    
+    if (ejercicio.dificultad === 'facil') {
+        dificultadBadge.classList.add('bg-success');
+    } else if (ejercicio.dificultad === 'media') {
+        dificultadBadge.classList.add('bg-warning', 'text-dark');
+    } else {
+        dificultadBadge.classList.add('bg-danger');
+    }
+    
+    // Cargar opciones
+    const opcionesContainer = document.getElementById('opcionesContainer');
+    opcionesContainer.innerHTML = '';
+    
+    // Barajar opciones
+    const opcionesBarajadas = [...ejercicio.opciones].sort(() => Math.random() - 0.5);
+    
+    opcionesBarajadas.forEach((opcion, i) => {
+        const col = document.createElement('div');
+        col.className = 'col-md-6';
+        col.innerHTML = `
+            <button class="btn btn-outline-primary btn-lg w-100 opcion-btn" 
+                    onclick="responder('${opcion}')"
+                    style="animation: fadeInUp 0.5s ease ${i * 0.1}s both;">
+                ${opcion}
+            </button>
+        `;
+        opcionesContainer.appendChild(col);
+    });
+    
+    // Resetear estado
+    document.getElementById('feedbackContainer').style.display = 'none';
+    document.getElementById('btnSiguiente').style.display = 'none';
+    document.getElementById('btnPista').disabled = false;
+    document.getElementById('pistaContainer').style.display = 'none';
+    pistaUsada = false;
+    
+    // Iniciar temporizador
+    tiempoInicio = Date.now();
+}
+
+// ==================== RESPUESTAS ====================
+
+function responder(opcion) {
+    const ejercicio = ejercicios[ejercicioActual];
+    const tiempoRespuesta = (Date.now() - tiempoInicio) / 1000;
+    
+    // Deshabilitar botones
+    document.querySelectorAll('.opcion-btn').forEach(btn => {
+        btn.disabled = true;
+    });
+    
+    // Calcular puntos base
+    let puntosBase = 10;
+    if (ejercicio.dificultad === 'media') puntosBase = 20;
+    if (ejercicio.dificultad === 'dificil') puntosBase = 30;
+    
+    // Penalización por pista
+    if (pistaUsada) puntosBase = Math.floor(puntosBase / 2);
+    
+    // Bonus por rapidez
+    if (tiempoRespuesta < 5) puntosBase = Math.floor(puntosBase * 1.5);
+    if (tiempoRespuesta < 3) puntosBase = Math.floor(puntosBase * 2);
+    
+    const correcto = opcion === ejercicio.correcta;
+    
+    if (correcto) {
+        aciertosSesion++;
+        puntosSesion += puntosBase;
+        animarRespuestaCorrecta(event.target);
+    } else {
+        animarRespuestaIncorrecta(event.target);
+    }
+    
+    // Guardar respuesta
+    respuestas.push({
+        ejercicio: ejercicioActual,
+        correcto: correcto,
+        tiempo: tiempoRespuesta,
+        puntos: correcto ? puntosBase : 0
+    });
+    
+    tiempoTotal += tiempoRespuesta;
+    
+    // Marcar opciones
+    document.querySelectorAll('.opcion-btn').forEach(btn => {
+        if (btn.textContent.trim() === ejercicio.correcta) {
+            btn.classList.remove('btn-outline-primary');
+            btn.classList.add('btn-success');
+        } else if (btn.textContent.trim() === opcion && !correcto) {
+            btn.classList.remove('btn-outline-primary');
+            btn.classList.add('btn-danger');
+        }
+    });
+    
+    // Mostrar feedback
+    mostrarFeedback(correcto, ejercicio.correcta, puntosBase, ejercicio.pista);
+    
+    // Actualizar estadísticas
+    actualizarEstadisticas();
+    
+    // Actualizar barra de progreso
+    const progreso = ((ejercicioActual + 1) / ejercicios.length) * 100;
+    document.getElementById('barraProgreso').style.width = progreso + '%';
+    document.getElementById('barraProgreso').setAttribute('aria-valuenow', progreso);
+    document.getElementById('progresoContador').textContent = `${ejercicioActual + 1}/${ejercicios.length}`;
+    
+    // Mostrar botón siguiente
+    document.getElementById('btnSiguiente').style.display = 'block';
+    
+    // Verificar logros
+    verificarLogros();
+}
+
+function mostrarFeedback(correcto, respuestaCorrecta, puntos, pista) {
+    const feedback = document.getElementById('feedbackContainer');
+    
+    let html = '';
+    if (correcto) {
+        html = `
+            <div class="alert alert-success animate__animated animate__bounceIn">
+                <div class="d-flex align-items-center">
+                    <i class="bi bi-check-circle-fill fs-1 me-3"></i>
+                    <div>
+                        <h5 class="mb-1">¡Respuesta Correcta!</h5>
+                        <p class="mb-0">Has ganado <strong>${puntos}</strong> puntos</p>
+                    </div>
+                </div>
+            </div>
+        `;
+    } else {
+        html = `
+            <div class="alert alert-danger animate__animated animate__shake">
+                <div class="d-flex align-items-center">
+                    <i class="bi bi-x-circle-fill fs-1 me-3"></i>
+                    <div>
+                        <h5 class="mb-1">Respuesta Incorrecta</h5>
+                        <p class="mb-0">La respuesta correcta es: <strong>${respuestaCorrecta}</strong></p>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+    
+    if (pista && !correcto) {
+        html += `
+            <div class="alert alert-info mt-2 animate__animated animate__fadeIn">
+                <i class="bi bi-info-circle"></i> ${pista}
+            </div>
+        `;
+    }
+    
+    feedback.innerHTML = html;
+    feedback.style.display = 'block';
+    
+    // Scroll suave al feedback
+    feedback.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// ==================== ANIMACIONES ====================
+
+function animarRespuestaCorrecta(elemento) {
+    elemento.classList.add('animate__animated', 'animate__pulse');
+    setTimeout(() => {
+        elemento.classList.remove('animate__animated', 'animate__pulse');
+    }, 500);
+    
+    // Efecto de partículas
+    for (let i = 0; i < 10; i++) {
+        setTimeout(() => {
+            crearParticula('#28a745');
+        }, i * 50);
+    }
+}
+
+function animarRespuestaIncorrecta(elemento) {
+    elemento.classList.add('animate__animated', 'animate__shakeX');
+    setTimeout(() => {
+        elemento.classList.remove('animate__animated', 'animate__shakeX');
+    }, 500);
+}
+
+function crearParticula(color) {
+    const particula = document.createElement('div');
+    particula.style.position = 'fixed';
+    particula.style.left = Math.random() * 100 + '%';
+    particula.style.top = '50%';
+    particula.style.width = '8px';
+    particula.style.height = '8px';
+    particula.style.backgroundColor = color;
+    particula.style.borderRadius = '50%';
+    particula.style.zIndex = '9999';
+    particula.style.pointerEvents = 'none';
+    particula.style.animation = `floatUp ${1 + Math.random()}s ease-out`;
+    document.body.appendChild(particula);
+    
+    setTimeout(() => particula.remove(), 2000);
+}
+
+// ==================== ESTADÍSTICAS ====================
+
+function actualizarEstadisticas() {
+    const correctas = respuestas.filter(r => r.correcto).length;
+    const incorrectas = respuestas.filter(r => !r.correcto).length;
+    const precision = correctas > 0 ? Math.round((correctas / respuestas.length) * 100) : 0;
+    const tiempoPromedio = respuestas.length > 0 ? (tiempoTotal / respuestas.length).toFixed(1) : 0;
+    
+    document.getElementById('estadisticaCorrectas').textContent = correctas;
+    document.getElementById('estadisticaIncorrectas').textContent = incorrectas;
+    document.getElementById('tiempoPromedio').textContent = tiempoPromedio + 's';
+    document.getElementById('precision').textContent = precision + '%';
+    
+    document.getElementById('puntosSesion').textContent = puntosSesion;
+    document.getElementById('aciertosSesion').textContent = correctas;
+}
+
+// ==================== PISTAS ====================
+
+function mostrarPista() {
+    document.getElementById('pistaContainer').style.display = 'block';
+    document.getElementById('btnPista').disabled = true;
+    pistaUsada = true;
+    
+    // Animación de la pista
+    document.getElementById('pistaContainer').classList.add('animate__animated', 'animate__fadeIn');
+    setTimeout(() => {
+        document.getElementById('pistaContainer').classList.remove('animate__animated', 'animate__fadeIn');
+    }, 500);
+}
+
+// ==================== NAVEGACIÓN ====================
+
+function siguienteEjercicio() {
+    if (ejercicioActual + 1 < ejercicios.length) {
+        cargarEjercicio(ejercicioActual + 1);
+    } else {
+        finalizarPractica();
+    }
+}
+
+function finalizarPractica() {
+    const correctas = respuestas.filter(r => r.correcto).length;
+    const precision = Math.round((correctas / respuestas.length) * 100);
+    
+    document.getElementById('totalCorrectas').textContent = correctas;
+    document.getElementById('totalPuntos').textContent = puntosSesion;
+    document.getElementById('totalPrecision').textContent = precision + '%';
+    
+    const modal = new bootstrap.Modal(document.getElementById('finPracticaModal'));
+    modal.show();
+    
+    // Efecto de confeti
+    confetiEfecto('victoria');
+}
+
+function confetiEfecto(tipo) {
+    const colores = ['#28a745', '#007bff', '#ffc107', '#dc3545'];
+    for (let i = 0; i < 100; i++) {
+        setTimeout(() => {
+            crearParticula(colores[Math.floor(Math.random() * colores.length)]);
+        }, i * 20);
+    }
+}
+
+// ==================== CONSEJOS ====================
+
+function mostrarConsejoAleatorio() {
+    const indice = Math.floor(Math.random() * consejos.length);
+    document.getElementById('consejoDiario').textContent = consejos[indice];
+}
+
+function cambiarConsejo() {
+    mostrarConsejoAleatorio();
+    
+    // Animación
+    const consejo = document.getElementById('consejoDiario');
+    consejo.classList.add('animate__animated', 'animate__fadeIn');
+    setTimeout(() => {
+        consejo.classList.remove('animate__animated', 'animate__fadeIn');
+    }, 500);
+}
+
+// ==================== LOGROS ====================
+
+function verificarLogros() {
+    const correctas = respuestas.filter(r => r.correcto).length;
+    
+    // Logro: 5 correctas seguidas
+    if (correctas >= 5 && correctas % 5 === 0) {
+        mostrarLogro(`${correctas} respuestas correctas seguidas`);
+    }
+    
+    // Logro: Primera respuesta correcta
+    if (correctas === 1 && respuestas.length === 1) {
+        mostrarLogro('¡Primera respuesta correcta!');
+    }
+}
+
+function mostrarLogro(nombreLogro) {
+    document.getElementById('logroNombre').textContent = nombreLogro;
+    const modal = new bootstrap.Modal(document.getElementById('logroModal'));
+    modal.show();
+}
+
+// ==================== ESTILOS ADICIONALES ====================
+
+// Añadir estilos dinámicos para animaciones
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes floatUp {
+        0% {
+            transform: translateY(0) rotate(0deg);
+            opacity: 1;
+        }
+        100% {
+            transform: translateY(-100px) rotate(360deg);
+            opacity: 0;
+        }
+    }
+    
+    .opcion-btn {
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .opcion-btn:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+    }
+    
+    .opcion-btn:active:not(:disabled) {
+        transform: translateY(0);
+    }
+    
+    .palabra-ejercicio {
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        animation: glow 2s ease-in-out infinite;
+    }
+    
+    @keyframes glow {
+        0%, 100% { text-shadow: 2px 2px 4px rgba(0,0,0,0.1); }
+        50% { text-shadow: 4px 4px 8px rgba(102, 126, 234, 0.3); }
+    }
+    
+    .practice-control-panel {
+        background: linear-gradient(135deg, #fff, #f8f9fa);
+        border: none;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    }
+    
+    .practice-card {
+        border: none;
+        border-radius: 30px;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        background: linear-gradient(135deg, #fff, #f8f9fa);
+    }
+    
+    .stat-card {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        transition: all 0.3s ease;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+    
+    .pista-container {
+        animation: slideDown 0.5s ease;
+    }
+    
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .display-1 {
+            font-size: 3rem;
+        }
+        
+        .practice-card .card-body {
+            padding: 2rem !important;
+        }
+    }
+`;
+
+document.head.appendChild(style);
+</script>
+{% endblock %}

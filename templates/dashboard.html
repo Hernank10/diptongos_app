@@ -1,0 +1,871 @@
+{% extends "base.html" %}
+
+{% block title %}Mi Dashboard - Fonética Española{% endblock %}
+
+{% block hero_title %}
+    <i class="bi bi-speedometer2"></i> Mi Panel de Control
+{% endblock %}
+
+{% block hero_subtitle %}
+    Sigue tu progreso, desbloquea logros y conviértete en un experto en fonética
+{% endblock %}
+
+{% block content %}
+<!-- Resumen rápido con tarjetas animadas -->
+<div class="row g-4 mb-5">
+    <div class="col-xl-3 col-md-6">
+        <div class="card dashboard-card animate__animated animate__fadeInUp" style="animation-delay: 0.1s;">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-muted small text-uppercase">Nivel Actual</span>
+                        <h2 class="display-4 fw-bold mb-0">{{ usuario.nivel }}</h2>
+                    </div>
+                    <div class="stat-icon-wrapper bg-primary-soft">
+                        <i class="bi bi-trophy-fill text-primary fs-1"></i>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar bg-primary" 
+                             style="width: {{ (usuario.experiencia % 100) }}%"></div>
+                    </div>
+                    <small class="text-muted">{{ usuario.experiencia }}/{{ usuario.nivel * 100 }} XP</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card dashboard-card animate__animated animate__fadeInUp" style="animation-delay: 0.2s;">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-muted small text-uppercase">Puntos Totales</span>
+                        <h2 class="display-4 fw-bold mb-0">{{ usuario.puntos_totales }}</h2>
+                    </div>
+                    <div class="stat-icon-wrapper bg-success-soft">
+                        <i class="bi bi-star-fill text-success fs-1"></i>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <span class="badge bg-success-soft text-success">
+                        <i class="bi bi-arrow-up"></i> +{{ (usuario.puntos_totales * 0.1)|int }} esta semana
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card dashboard-card animate__animated animate__fadeInUp" style="animation-delay: 0.3s;">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-muted small text-uppercase">Racha Actual</span>
+                        <h2 class="display-4 fw-bold mb-0">{{ usuario.racha_actual }}</h2>
+                    </div>
+                    <div class="stat-icon-wrapper bg-warning-soft">
+                        <i class="bi bi-lightning-charge-fill text-warning fs-1"></i>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <span class="badge bg-warning-soft text-warning">
+                        <i class="bi bi-fire"></i> Racha máxima: {{ usuario.racha_maxima }}
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card dashboard-card animate__animated animate__fadeInUp" style="animation-delay: 0.4s;">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-muted small text-uppercase">Precisión</span>
+                        <h2 class="display-4 fw-bold mb-0">
+                            {% if ejercicios_completados > 0 %}
+                                {{ "%.1f"|format((ejercicios_correctos / ejercicios_completados * 100)) }}%
+                            {% else %}
+                                0%
+                            {% endif %}
+                        </h2>
+                    </div>
+                    <div class="stat-icon-wrapper bg-info-soft">
+                        <i class="bi bi-bullseye text-info fs-1"></i>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <span class="badge bg-info-soft text-info">
+                        <i class="bi bi-check-circle"></i> {{ ejercicios_correctos }} correctos
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Gráficos y estadísticas principales -->
+<div class="row g-4 mb-5">
+    <div class="col-lg-8">
+        <div class="card dashboard-card">
+            <div class="card-header bg-transparent border-0">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-graph-up-arrow text-primary"></i> Evolución de aprendizaje
+                </h5>
+            </div>
+            <div class="card-body">
+                <canvas id="graficoEvolucion" height="100"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card dashboard-card h-100">
+            <div class="card-header bg-transparent border-0">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-pie-chart text-primary"></i> Distribución por tipo
+                </h5>
+            </div>
+            <div class="card-body">
+                <canvas id="graficoTipos" height="200"></canvas>
+                <div class="mt-3 text-center">
+                    <div class="row g-2">
+                        <div class="col-4">
+                            <span class="badge bg-success">Diptongos</span>
+                            <h6 class="mt-1">{{ tipos_aciertos.get('Diptongo', 0) }}</h6>
+                        </div>
+                        <div class="col-4">
+                            <span class="badge bg-primary">Triptongos</span>
+                            <h6 class="mt-1">{{ tipos_aciertos.get('Triptongo', 0) }}</h6>
+                        </div>
+                        <div class="col-4">
+                            <span class="badge bg-warning">Hiatos</span>
+                            <h6 class="mt-1">{{ tipos_aciertos.get('Hiato', 0) }}</h6>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Logros y medallas -->
+<div class="row g-4 mb-5">
+    <div class="col-12">
+        <div class="card dashboard-card">
+            <div class="card-header bg-transparent border-0">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-trophy-fill text-warning"></i> Logros y medallas
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-4">
+                    <!-- Logro 1: Primeros pasos -->
+                    <div class="col-lg-3 col-md-6">
+                        <div class="logro-card text-center p-3 {% if ejercicios_completados >= 1 %}desbloqueado{% endif %}">
+                            <div class="logro-icon mx-auto mb-3">
+                                <i class="bi bi-star-fill"></i>
+                            </div>
+                            <h6>Primeros pasos</h6>
+                            <small class="text-muted">Completa 1 ejercicio</small>
+                            {% if ejercicios_completados >= 1 %}
+                                <span class="badge bg-success mt-2"><i class="bi bi-check"></i> Desbloqueado</span>
+                            {% else %}
+                                <div class="progress mt-2" style="height: 5px;">
+                                    <div class="progress-bar" style="width: {{ (ejercicios_completados * 100) }}%"></div>
+                                </div>
+                                <small class="text-muted">{{ ejercicios_completados }}/1</small>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Logro 2: Aprendiz dedicado -->
+                    <div class="col-lg-3 col-md-6">
+                        <div class="logro-card text-center p-3 {% if ejercicios_completados >= 10 %}desbloqueado{% endif %}">
+                            <div class="logro-icon mx-auto mb-3">
+                                <i class="bi bi-book-fill"></i>
+                            </div>
+                            <h6>Aprendiz dedicado</h6>
+                            <small class="text-muted">Completa 10 ejercicios</small>
+                            {% if ejercicios_completados >= 10 %}
+                                <span class="badge bg-success mt-2"><i class="bi bi-check"></i> Desbloqueado</span>
+                            {% else %}
+                                <div class="progress mt-2" style="height: 5px;">
+                                    <div class="progress-bar" style="width: {{ (ejercicios_completados * 10) }}%"></div>
+                                </div>
+                                <small class="text-muted">{{ ejercicios_completados }}/10</small>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Logro 3: Maestro fonético -->
+                    <div class="col-lg-3 col-md-6">
+                        <div class="logro-card text-center p-3 {% if ejercicios_completados >= 50 %}desbloqueado{% endif %}">
+                            <div class="logro-icon mx-auto mb-3">
+                                <i class="bi bi-trophy-fill"></i>
+                            </div>
+                            <h6>Maestro fonético</h6>
+                            <small class="text-muted">Completa 50 ejercicios</small>
+                            {% if ejercicios_completados >= 50 %}
+                                <span class="badge bg-success mt-2"><i class="bi bi-check"></i> Desbloqueado</span>
+                            {% else %}
+                                <div class="progress mt-2" style="height: 5px;">
+                                    <div class="progress-bar" style="width: {{ (ejercicios_completados * 2) }}%"></div>
+                                </div>
+                                <small class="text-muted">{{ ejercicios_completados }}/50</small>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Logro 4: Racha de fuego -->
+                    <div class="col-lg-3 col-md-6">
+                        <div class="logro-card text-center p-3 {% if usuario.racha_maxima >= 7 %}desbloqueado{% endif %}">
+                            <div class="logro-icon mx-auto mb-3">
+                                <i class="bi bi-fire"></i>
+                            </div>
+                            <h6>Racha de fuego</h6>
+                            <small class="text-muted">Mantén 7 días de racha</small>
+                            {% if usuario.racha_maxima >= 7 %}
+                                <span class="badge bg-success mt-2"><i class="bi bi-check"></i> Desbloqueado</span>
+                            {% else %}
+                                <div class="progress mt-2" style="height: 5px;">
+                                    <div class="progress-bar" style="width: {{ (usuario.racha_maxima * 14.28) }}%"></div>
+                                </div>
+                                <small class="text-muted">{{ usuario.racha_maxima }}/7</small>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Logro 5: Expert en diptongos -->
+                    <div class="col-lg-3 col-md-6">
+                        <div class="logro-card text-center p-3 {% if tipos_aciertos.get('Diptongo', 0) >= 20 %}desbloqueado{% endif %}">
+                            <div class="logro-icon mx-auto mb-3">
+                                <i class="bi bi-chat-fill"></i>
+                            </div>
+                            <h6>Experto en diptongos</h6>
+                            <small class="text-muted">20 diptongos correctos</small>
+                            {% if tipos_aciertos.get('Diptongo', 0) >= 20 %}
+                                <span class="badge bg-success mt-2"><i class="bi bi-check"></i> Desbloqueado</span>
+                            {% else %}
+                                <div class="progress mt-2" style="height: 5px;">
+                                    <div class="progress-bar" style="width: {{ (tipos_aciertos.get('Diptongo', 0) * 5) }}%"></div>
+                                </div>
+                                <small class="text-muted">{{ tipos_aciertos.get('Diptongo', 0) }}/20</small>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Logro 6: Cazador de triptongos -->
+                    <div class="col-lg-3 col-md-6">
+                        <div class="logro-card text-center p-3 {% if tipos_aciertos.get('Triptongo', 0) >= 10 %}desbloqueado{% endif %}">
+                            <div class="logro-icon mx-auto mb-3">
+                                <i class="bi bi-three-dots"></i>
+                            </div>
+                            <h6>Cazador de triptongos</h6>
+                            <small class="text-muted">10 triptongos correctos</small>
+                            {% if tipos_aciertos.get('Triptongo', 0) >= 10 %}
+                                <span class="badge bg-success mt-2"><i class="bi bi-check"></i> Desbloqueado</span>
+                            {% else %}
+                                <div class="progress mt-2" style="height: 5px;">
+                                    <div class="progress-bar" style="width: {{ (tipos_aciertos.get('Triptongo', 0) * 10) }}%"></div>
+                                </div>
+                                <small class="text-muted">{{ tipos_aciertos.get('Triptongo', 0) }}/10</small>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Logro 7: Rompehiatos -->
+                    <div class="col-lg-3 col-md-6">
+                        <div class="logro-card text-center p-3 {% if tipos_aciertos.get('Hiato', 0) >= 15 %}desbloqueado{% endif %}">
+                            <div class="logro-icon mx-auto mb-3">
+                                <i class="bi bi-symmetry-vertical"></i>
+                            </div>
+                            <h6>Rompehiatos</h6>
+                            <small class="text-muted">15 hiatos correctos</small>
+                            {% if tipos_aciertos.get('Hiato', 0) >= 15 %}
+                                <span class="badge bg-success mt-2"><i class="bi bi-check"></i> Desbloqueado</span>
+                            {% else %}
+                                <div class="progress mt-2" style="height: 5px;">
+                                    <div class="progress-bar" style="width: {{ (tipos_aciertos.get('Hiato', 0) * 6.66) }}%"></div>
+                                </div>
+                                <small class="text-muted">{{ tipos_aciertos.get('Hiato', 0) }}/15</small>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Logro 8: Perfecto -->
+                    <div class="col-lg-3 col-md-6">
+                        <div class="logro-card text-center p-3 {% if ejercicios_correctos == ejercicios_completados and ejercicios_completados > 0 %}desbloqueado{% endif %}">
+                            <div class="logro-icon mx-auto mb-3">
+                                <i class="bi bi-patch-check-fill"></i>
+                            </div>
+                            <h6>Perfecto</h6>
+                            <small class="text-muted">100% de aciertos</small>
+                            {% if ejercicios_correctos == ejercicios_completados and ejercicios_completados > 0 %}
+                                <span class="badge bg-success mt-2"><i class="bi bi-check"></i> Desbloqueado</span>
+                            {% else %}
+                                <span class="badge bg-secondary mt-2">En progreso</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Actividad reciente y recomendaciones -->
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card dashboard-card">
+            <div class="card-header bg-transparent border-0 d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-clock-history text-primary"></i> Actividad reciente
+                </h5>
+                <a href="#" class="btn btn-sm btn-outline-primary">Ver todo</a>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Ejercicio</th>
+                                <th>Resultado</th>
+                                <th>Tiempo</th>
+                                <th>Puntos</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for progreso in usuario.progreso[-10:]|reverse %}
+                            <tr class="animate__animated animate__fadeIn">
+                                <td>
+                                    <small>{{ progreso.fecha_intento.strftime('%d/%m/%Y') }}</small>
+                                    <br>
+                                    <small class="text-muted">{{ progreso.fecha_intento.strftime('%H:%M') }}</small>
+                                </td>
+                                <td>
+                                    <span class="fw-semibold">Ejercicio #{{ progreso.ejercicio_id }}</span>
+                                </td>
+                                <td>
+                                    {% if progreso.correcto %}
+                                        <span class="badge bg-success">
+                                            <i class="bi bi-check-circle"></i> Correcto
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-danger">
+                                            <i class="bi bi-x-circle"></i> Incorrecto
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <small>{{ "%.1f"|format(progreso.tiempo_respuesta) }}s</small>
+                                </td>
+                                <td>
+                                    {% if progreso.correcto %}
+                                        <span class="badge bg-warning text-dark">+10</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">+0</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center py-4">
+                                    <i class="bi bi-emoji-neutral fs-1 text-muted"></i>
+                                    <p class="text-muted mt-2">No hay actividad reciente</p>
+                                    <a href="{{ url_for('practica') }}" class="btn btn-primary btn-sm">
+                                        Comenzar a practicar
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card dashboard-card h-100">
+            <div class="card-header bg-transparent border-0">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-lightbulb text-warning"></i> Recomendaciones personalizadas
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="recomendaciones-list">
+                    {% if ejercicios_correctos < 10 %}
+                    <div class="recomendacion-item p-3 mb-3 rounded-3">
+                        <div class="d-flex align-items-center mb-2">
+                            <span class="badge bg-primary me-2">Nuevo</span>
+                            <small class="text-primary">Para empezar</small>
+                        </div>
+                        <h6><i class="bi bi-arrow-right-circle-fill text-primary"></i> Comienza con ejercicios fáciles</h6>
+                        <p class="text-muted small">Los diptongos básicos son el mejor punto de partida.</p>
+                        <a href="{{ url_for('practica') }}" class="btn btn-sm btn-outline-primary">Practicar ahora</a>
+                    </div>
+                    {% elif tipos_aciertos.get('Triptongo', 0) < 5 %}
+                    <div class="recomendacion-item p-3 mb-3 rounded-3">
+                        <div class="d-flex align-items-center mb-2">
+                            <span class="badge bg-warning me-2">Desafío</span>
+                            <small class="text-warning">Dificultad alta</small>
+                        </div>
+                        <h6><i class="bi bi-arrow-right-circle-fill text-warning"></i> Practica triptongos</h6>
+                        <p class="text-muted small">Los triptongos son tu punto débil. ¡A practicar!</p>
+                        <a href="{{ url_for('practica') }}" class="btn btn-sm btn-outline-warning">Enfrentar desafío</a>
+                    </div>
+                    {% elif usuario.racha_actual < 3 %}
+                    <div class="recomendacion-item p-3 mb-3 rounded-3">
+                        <div class="d-flex align-items-center mb-2">
+                            <span class="badge bg-info me-2">Racha</span>
+                            <small class="text-info">Motivación</small>
+                        </div>
+                        <h6><i class="bi bi-arrow-right-circle-fill text-info"></i> Mantén tu racha</h6>
+                        <p class="text-muted small">¡Vuelve mañana para mantener tu racha activa!</p>
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-fire text-warning me-2"></i>
+                            <span>Racha actual: {{ usuario.racha_actual }} días</span>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="recomendacion-item p-3 mb-3 rounded-3 bg-success-soft">
+                        <div class="d-flex align-items-center mb-2">
+                            <span class="badge bg-success me-2">¡Felicidades!</span>
+                            <small class="text-success">Excelente progreso</small>
+                        </div>
+                        <h6><i class="bi bi-arrow-right-circle-fill text-success"></i> Sigue así</h6>
+                        <p class="text-muted small">Estás haciendo un gran trabajo. ¿Listo para más desafíos?</p>
+                        <a href="{{ url_for('practica') }}" class="btn btn-sm btn-success">Seguir practicando</a>
+                    </div>
+                    {% endif %}
+
+                    <!-- Próximo logro -->
+                    <div class="proximo-logro p-3 rounded-3 mt-3">
+                        <h6 class="mb-3"><i class="bi bi-trophy"></i> Próximo logro</h6>
+                        {% if ejercicios_completados < 10 %}
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-book-fill text-primary fs-4 me-3"></i>
+                            <div class="flex-grow-1">
+                                <small>Aprendiz dedicado</small>
+                                <div class="progress" style="height: 5px;">
+                                    <div class="progress-bar" style="width: {{ (ejercicios_completados * 10) }}%"></div>
+                                </div>
+                                <small class="text-muted">{{ ejercicios_completados }}/10 ejercicios</small>
+                            </div>
+                        </div>
+                        {% elif tipos_aciertos.get('Triptongo', 0) < 10 %}
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-three-dots text-primary fs-4 me-3"></i>
+                            <div class="flex-grow-1">
+                                <small>Cazador de triptongos</small>
+                                <div class="progress" style="height: 5px;">
+                                    <div class="progress-bar" style="width: {{ (tipos_aciertos.get('Triptongo', 0) * 10) }}%"></div>
+                                </div>
+                                <small class="text-muted">{{ tipos_aciertos.get('Triptongo', 0) }}/10 triptongos</small>
+                            </div>
+                        </div>
+                        {% else %}
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-trophy-fill text-warning fs-4 me-3"></i>
+                            <div class="flex-grow-1">
+                                <small>¡Has desbloqueado todos los logros básicos!</small>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de logro desbloqueado -->
+<div class="modal fade" id="logroModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content text-center">
+            <div class="modal-body p-4">
+                <i class="bi bi-trophy-fill display-1 text-warning mb-3"></i>
+                <h4>¡Logro Desbloqueado!</h4>
+                <p id="logroNombre" class="lead"></p>
+                <button class="btn btn-primary" data-bs-dismiss="modal">¡Genial!</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Inicializar gráficos
+    inicializarGraficos();
+    
+    // Verificar nuevos logros
+    verificarNuevosLogros();
+});
+
+// ==================== GRÁFICOS ====================
+
+function inicializarGraficos() {
+    // Gráfico de evolución
+    const ctxEvolucion = document.getElementById('graficoEvolucion').getContext('2d');
+    new Chart(ctxEvolucion, {
+        type: 'line',
+        data: {
+            labels: ['Semana 1', 'Semana 2', 'Semana 3', 'Semana 4'],
+            datasets: [{
+                label: 'Ejercicios completados',
+                data: [
+                    {{ usuario.progreso|selectattr('completado', 'equalto', true)|list|length // 4 }},
+                    {{ usuario.progreso|selectattr('completado', 'equalto', true)|list|length // 3 }},
+                    {{ usuario.progreso|selectattr('completado', 'equalto', true)|list|length // 2 }},
+                    {{ usuario.progreso|selectattr('completado', 'equalto', true)|list|length }}
+                ],
+                borderColor: '#667eea',
+                backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        display: true,
+                        color: 'rgba(0,0,0,0.05)'
+                    }
+                }
+            }
+        }
+    });
+
+    // Gráfico de tipos (doughnut)
+    const ctxTipos = document.getElementById('graficoTipos').getContext('2d');
+    new Chart(ctxTipos, {
+        type: 'doughnut',
+        data: {
+            labels: ['Diptongos', 'Triptongos', 'Hiatos'],
+            datasets: [{
+                data: [
+                    {{ tipos_aciertos.get('Diptongo', 0) }},
+                    {{ tipos_aciertos.get('Triptongo', 0) }},
+                    {{ tipos_aciertos.get('Hiato', 0) }}
+                ],
+                backgroundColor: [
+                    '#28a745',
+                    '#007bff',
+                    '#ffc107'
+                ],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            cutout: '70%'
+        }
+    });
+}
+
+// ==================== LOGROS ====================
+
+function verificarNuevosLogros() {
+    // Simular verificación de logros nuevos
+    // En una implementación real, esto vendría del servidor
+    const urlParams = new URLSearchParams(window.location.search);
+    const nuevoLogro = urlParams.get('logro');
+    
+    if (nuevoLogro) {
+        mostrarLogro(nuevoLogro);
+    }
+}
+
+function mostrarLogro(nombreLogro) {
+    document.getElementById('logroNombre').textContent = nombreLogro;
+    const modal = new bootstrap.Modal(document.getElementById('logroModal'));
+    modal.show();
+    
+    // Efecto de confeti
+    confetiEfecto('logro');
+}
+
+// ==================== EFECTOS ====================
+
+function confetiEfecto(tipo) {
+    // Efecto visual de celebración
+    const duracion = 3000;
+    const colores = ['#28a745', '#007bff', '#ffc107', '#dc3545'];
+    
+    for (let i = 0; i < 50; i++) {
+        setTimeout(() => {
+            crearParticula(colores[Math.floor(Math.random() * colores.length)]);
+        }, i * 50);
+    }
+}
+
+function crearParticula(color) {
+    const particula = document.createElement('div');
+    particula.style.position = 'fixed';
+    particula.style.left = Math.random() * 100 + '%';
+    particula.style.top = '-10px';
+    particula.style.width = '8px';
+    particula.style.height = '8px';
+    particula.style.backgroundColor = color;
+    particula.style.borderRadius = '50%';
+    particula.style.zIndex = '9999';
+    particula.style.pointerEvents = 'none';
+    particula.style.animation = `caida ${2 + Math.random() * 2}s linear`;
+    document.body.appendChild(particula);
+    
+    setTimeout(() => particula.remove(), 4000);
+}
+
+// ==================== ANIMACIONES ====================
+
+// Animación para las tarjetas al hacer scroll
+const observerOptions = {
+    threshold: 0.1,
+    rootMargin: '0px 0px -50px 0px'
+};
+
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            entry.target.style.opacity = '1';
+            entry.target.style.transform = 'translateY(0)';
+        }
+    });
+}, observerOptions);
+
+document.querySelectorAll('.dashboard-card, .logro-card').forEach(card => {
+    card.style.opacity = '0';
+    card.style.transform = 'translateY(20px)';
+    card.style.transition = 'all 0.6s ease';
+    observer.observe(card);
+});
+
+// Tooltips personalizados
+var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+tooltipTriggerList.map(function(tooltipTriggerEl) {
+    return new bootstrap.Tooltip(tooltipTriggerEl);
+});
+</script>
+
+<style>
+/* Estilos específicos del dashboard */
+.dashboard-card {
+    border: none;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+    transition: all 0.3s ease;
+    overflow: hidden;
+}
+
+.dashboard-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 40px rgba(102, 126, 234, 0.15);
+}
+
+.stat-icon-wrapper {
+    width: 70px;
+    height: 70px;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.bg-primary-soft {
+    background: rgba(102, 126, 234, 0.1);
+}
+
+.bg-success-soft {
+    background: rgba(40, 167, 69, 0.1);
+}
+
+.bg-warning-soft {
+    background: rgba(255, 193, 7, 0.1);
+}
+
+.bg-info-soft {
+    background: rgba(23, 162, 184, 0.1);
+}
+
+/* Logros */
+.logro-card {
+    background: #f8f9fa;
+    border-radius: 15px;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.logro-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #667eea, #764ba2);
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+}
+
+.logro-card:hover::before {
+    transform: translateX(0);
+}
+
+.logro-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+}
+
+.logro-card.desbloqueado {
+    background: linear-gradient(135deg, #f6ffed, #e6f7ff);
+    border: 2px solid #28a745;
+}
+
+.logro-icon {
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.5rem;
+}
+
+.logro-card.desbloqueado .logro-icon {
+    background: linear-gradient(135deg, #28a745, #20c997);
+}
+
+/* Recomendaciones */
+.recomendacion-item {
+    background: linear-gradient(135deg, #fff, #f8f9fa);
+    border-left: 4px solid;
+    transition: all 0.3s ease;
+}
+
+.recomendacion-item:hover {
+    transform: translateX(5px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.recomendacion-item:nth-child(1) { border-left-color: #667eea; }
+.recomendacion-item:nth-child(2) { border-left-color: #ffc107; }
+.recomendacion-item:nth-child(3) { border-left-color: #17a2b8; }
+
+.proximo-logro {
+    background: linear-gradient(135deg, #fff3e0, #ffe0b2);
+    border: 1px solid #ffb74d;
+}
+
+/* Tabla de actividad */
+.table th {
+    border-top: none;
+    font-weight: 600;
+    color: #6c757d;
+}
+
+.table td {
+    vertical-align: middle;
+}
+
+.table-hover tbody tr:hover {
+    background: rgba(102, 126, 234, 0.05);
+}
+
+/* Badges */
+.badge {
+    padding: 0.5rem 0.8rem;
+    font-weight: 500;
+}
+
+/* Animaciones personalizadas */
+@keyframes caida {
+    to {
+        transform: translateY(100vh) rotate(360deg);
+    }
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateX(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .display-4 {
+        font-size: 2rem;
+    }
+    
+    .stat-icon-wrapper {
+        width: 50px;
+        height: 50px;
+    }
+    
+    .stat-icon-wrapper i {
+        font-size: 1.5rem !important;
+    }
+    
+    .logro-card {
+        margin-bottom: 1rem;
+    }
+}
+
+/* Efecto de carga */
+.loading {
+    position: relative;
+    overflow: hidden;
+}
+
+.loading::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    animation: loading 1.5s infinite;
+}
+
+@keyframes loading {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+}
+</style>
+{% endblock %}

@@ -1,0 +1,710 @@
+{% extends "base.html" %}
+
+{% block title %}Iniciar Sesión - Fonética Española{% endblock %}
+
+{% block hero_title %}
+    <i class="bi bi-box-arrow-in-right"></i> ¡Bienvenido de vuelta!
+{% endblock %}
+
+{% block hero_subtitle %}
+    Accede a tu cuenta y continúa tu viaje de aprendizaje
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8 col-md-10">
+        <!-- Tarjeta principal de login -->
+        <div class="card login-card animate__animated animate__fadeInUp">
+            <div class="card-body p-5">
+                <div class="row g-0">
+                    <!-- Columna izquierda - Formulario -->
+                    <div class="col-md-7">
+                        <div class="pe-md-4">
+                            <div class="text-center mb-4">
+                                <div class="login-icon mb-3">
+                                    <i class="bi bi-person-circle display-1"></i>
+                                </div>
+                                <h3 class="fw-bold">Iniciar Sesión</h3>
+                                <p class="text-muted">¿Aún no tienes cuenta? 
+                                    <a href="{{ url_for('registro') }}" class="text-primary fw-bold">Regístrate aquí</a>
+                                </p>
+                            </div>
+
+                            <!-- Mensajes de error -->
+                            {% if error %}
+                            <div class="alert alert-danger alert-dismissible fade show animate__animated animate__shake" role="alert">
+                                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                                {{ error }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                            {% endif %}
+
+                            <!-- Mensajes flash -->
+                            {% with messages = get_flashed_messages(with_categories=true) %}
+                                {% if messages %}
+                                    {% for category, message in messages %}
+                                    <div class="alert alert-{{ category if category != 'message' else 'info' }} alert-dismissible fade show animate__animated animate__fadeIn" role="alert">
+                                        <i class="bi bi-{{ 'check-circle' if category == 'success' else 'info-circle' }}-fill me-2"></i>
+                                        {{ message }}
+                                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                    </div>
+                                    {% endfor %}
+                                {% endif %}
+                            {% endwith %}
+
+                            <!-- Formulario de login -->
+                            <form method="POST" action="{{ url_for('login') }}" class="login-form" id="loginForm">
+                                <div class="mb-4">
+                                    <label for="username" class="form-label fw-semibold">
+                                        <i class="bi bi-person me-2"></i>Nombre de usuario
+                                    </label>
+                                    <div class="input-group input-group-lg">
+                                        <span class="input-group-text bg-transparent border-end-0">
+                                            <i class="bi bi-person text-primary"></i>
+                                        </span>
+                                        <input type="text" 
+                                               class="form-control border-start-0 ps-0" 
+                                               id="username" 
+                                               name="username" 
+                                               placeholder="Ingresa tu usuario"
+                                               required 
+                                               autofocus
+                                               minlength="3"
+                                               maxlength="50">
+                                    </div>
+                                    <div class="form-text">
+                                        <i class="bi bi-info-circle"></i> Tu nombre de usuario registrado
+                                    </div>
+                                </div>
+
+                                <div class="mb-4">
+                                    <label for="password" class="form-label fw-semibold">
+                                        <i class="bi bi-lock me-2"></i>Contraseña
+                                    </label>
+                                    <div class="input-group input-group-lg">
+                                        <span class="input-group-text bg-transparent border-end-0">
+                                            <i class="bi bi-key text-primary"></i>
+                                        </span>
+                                        <input type="password" 
+                                               class="form-control border-start-0 ps-0" 
+                                               id="password" 
+                                               name="password" 
+                                               placeholder="Ingresa tu contraseña"
+                                               required
+                                               minlength="6">
+                                        <button class="btn btn-outline-secondary border-start-0" 
+                                                type="button" 
+                                                id="togglePassword">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+                                    </div>
+                                    <div class="form-text">
+                                        <i class="bi bi-shield-lock"></i> Mínimo 6 caracteres
+                                    </div>
+                                </div>
+
+                                <div class="mb-4 d-flex justify-content-between align-items-center">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="rememberMe" name="remember">
+                                        <label class="form-check-label" for="rememberMe">
+                                            Recordarme
+                                        </label>
+                                    </div>
+                                    <a href="#" class="text-decoration-none small" data-bs-toggle="modal" data-bs-target="#recuperarModal">
+                                        <i class="bi bi-question-circle"></i> ¿Olvidaste tu contraseña?
+                                    </a>
+                                </div>
+
+                                <div class="d-grid gap-2">
+                                    <button type="submit" class="btn btn-primary btn-lg" id="btnLogin">
+                                        <span class="spinner-border spinner-border-sm d-none" role="status" id="loginSpinner"></span>
+                                        <span id="btnLoginText">
+                                            <i class="bi bi-box-arrow-in-right"></i> Iniciar Sesión
+                                        </span>
+                                    </button>
+                                </div>
+                            </form>
+
+                            <!-- Separador -->
+                            <div class="position-relative my-4">
+                                <hr>
+                                <span class="position-absolute top-50 start-50 translate-middle bg-white px-3 text-muted">
+                                    o continúa con
+                                </span>
+                            </div>
+
+                            <!-- Botones de redes sociales -->
+                            <div class="row g-2">
+                                <div class="col-6">
+                                    <button class="btn btn-outline-danger w-100" onclick="socialLogin('google')">
+                                        <i class="bi bi-google"></i> Google
+                                    </button>
+                                </div>
+                                <div class="col-6">
+                                    <button class="btn btn-outline-primary w-100" onclick="socialLogin('facebook')">
+                                        <i class="bi bi-facebook"></i> Facebook
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Columna derecha - Beneficios -->
+                    <div class="col-md-5 d-none d-md-block">
+                        <div class="benefits-section h-100 p-4 rounded-4">
+                            <h4 class="text-white mb-4">
+                                <i class="bi bi-gem"></i> Beneficios
+                            </h4>
+                            
+                            <div class="benefit-item mb-4">
+                                <div class="d-flex align-items-center text-white mb-2">
+                                    <i class="bi bi-trophy-fill fs-4 me-3"></i>
+                                    <span class="fw-semibold">Sigue tu progreso</span>
+                                </div>
+                                <p class="text-white-50 small ms-4">
+                                    Guarda tus estadísticas y mejora día a día
+                                </p>
+                            </div>
+                            
+                            <div class="benefit-item mb-4">
+                                <div class="d-flex align-items-center text-white mb-2">
+                                    <i class="bi bi-star-fill fs-4 me-3"></i>
+                                    <span class="fw-semibold">Desbloquea logros</span>
+                                </div>
+                                <p class="text-white-50 small ms-4">
+                                    Gana medallas por tu dedicación
+                                </p>
+                            </div>
+                            
+                            <div class="benefit-item mb-4">
+                                <div class="d-flex align-items-center text-white mb-2">
+                                    <i class="bi bi-lightning-charge-fill fs-4 me-3"></i>
+                                    <span class="fw-semibold">Mantén rachas</span>
+                                </div>
+                                <p class="text-white-50 small ms-4">
+                                    No pierdas tu racha diaria de aprendizaje
+                                </p>
+                            </div>
+                            
+                            <div class="benefit-item mb-4">
+                                <div class="d-flex align-items-center text-white mb-2">
+                                    <i class="bi bi-bar-chart-fill fs-4 me-3"></i>
+                                    <span class="fw-semibold">Estadísticas personalizadas</span>
+                                </div>
+                                <p class="text-white-50 small ms-4">
+                                    Visualiza tu evolución con gráficos
+                                </p>
+                            </div>
+
+                            <!-- Cita motivacional -->
+                            <div class="quote-box mt-5 p-3 rounded-3">
+                                <i class="bi bi-quote fs-1 text-white-50"></i>
+                                <p class="text-white fst-italic mb-2">
+                                    El aprendizaje es un tesoro que seguirá a su dueño a todas partes.
+                                </p>
+                                <small class="text-white-50">- Proverbio chino</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Información adicional -->
+        <div class="text-center mt-4">
+            <p class="text-muted">
+                <i class="bi bi-shield-check"></i> 
+                Tus datos están seguros con nosotros. No compartimos tu información.
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de recuperación de contraseña -->
+<div class="modal fade" id="recuperarModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">
+                    <i class="bi bi-envelope"></i> Recuperar Contraseña
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <p class="text-muted mb-4">
+                    Ingresa tu correo electrónico y te enviaremos instrucciones para restablecer tu contraseña.
+                </p>
+                <div class="mb-3">
+                    <label for="recuperarEmail" class="form-label">Correo electrónico</label>
+                    <div class="input-group">
+                        <span class="input-group-text">
+                            <i class="bi bi-envelope"></i>
+                        </span>
+                        <input type="email" class="form-control" id="recuperarEmail" placeholder="tucorreo@ejemplo.com">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" onclick="recuperarPassword()">
+                    <i class="bi bi-send"></i> Enviar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de confirmación -->
+<div class="modal fade" id="confirmacionModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content text-center">
+            <div class="modal-body p-4">
+                <i class="bi bi-check-circle-fill text-success display-1 mb-3"></i>
+                <h5>¡Correo enviado!</h5>
+                <p class="text-muted small">Revisa tu bandeja de entrada para continuar</p>
+                <button class="btn btn-primary" data-bs-dismiss="modal">Aceptar</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Mostrar/ocultar contraseña
+    const togglePassword = document.getElementById('togglePassword');
+    const passwordInput = document.getElementById('password');
+    
+    togglePassword.addEventListener('click', function() {
+        const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+        passwordInput.setAttribute('type', type);
+        
+        // Cambiar icono
+        const icon = this.querySelector('i');
+        icon.classList.toggle('bi-eye');
+        icon.classList.toggle('bi-eye-slash');
+    });
+
+    // Validación del formulario
+    const loginForm = document.getElementById('loginForm');
+    const btnLogin = document.getElementById('btnLogin');
+    const btnLoginText = document.getElementById('btnLoginText');
+    const spinner = document.getElementById('loginSpinner');
+
+    loginForm.addEventListener('submit', function(e) {
+        const username = document.getElementById('username').value.trim();
+        const password = document.getElementById('password').value.trim();
+        
+        if (username.length < 3) {
+            e.preventDefault();
+            mostrarError('El usuario debe tener al menos 3 caracteres');
+            return;
+        }
+        
+        if (password.length < 6) {
+            e.preventDefault();
+            mostrarError('La contraseña debe tener al menos 6 caracteres');
+            return;
+        }
+        
+        // Mostrar loading
+        btnLogin.disabled = true;
+        spinner.classList.remove('d-none');
+        btnLoginText.innerHTML = 'Iniciando sesión...';
+    });
+
+    // Animación de entrada para los beneficios
+    const benefitItems = document.querySelectorAll('.benefit-item');
+    benefitItems.forEach((item, index) => {
+        item.style.animation = `slideInRight 0.5s ease ${index * 0.1}s both`;
+    });
+
+    // Efecto de hover en los botones sociales
+    const socialButtons = document.querySelectorAll('.btn-outline-danger, .btn-outline-primary');
+    socialButtons.forEach(btn => {
+        btn.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-2px)';
+        });
+        
+        btn.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+        });
+    });
+});
+
+// Función para mostrar errores
+function mostrarError(mensaje) {
+    const alerta = document.createElement('div');
+    alerta.className = 'alert alert-warning alert-dismissible fade show animate__animated animate__shake';
+    alerta.innerHTML = `
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        ${mensaje}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    const loginCard = document.querySelector('.login-card .card-body');
+    loginCard.insertBefore(alerta, loginCard.firstChild);
+    
+    setTimeout(() => {
+        alerta.remove();
+    }, 3000);
+}
+
+// Función para login social (simulado)
+function socialLogin(provider) {
+    const btn = event.target.closest('button');
+    const originalText = btn.innerHTML;
+    
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Conectando...';
+    
+    setTimeout(() => {
+        btn.disabled = false;
+        btn.innerHTML = originalText;
+        
+        // Mostrar notificación
+        const notificacion = document.createElement('div');
+        notificacion.className = 'alert alert-info alert-dismissible fade show position-fixed top-0 start-50 translate-middle-x mt-3';
+        notificacion.style.zIndex = '9999';
+        notificacion.innerHTML = `
+            <i class="bi bi-info-circle"></i>
+            Conexión con ${provider} en desarrollo
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        document.body.appendChild(notificacion);
+        
+        setTimeout(() => notificacion.remove(), 3000);
+    }, 1500);
+}
+
+// Función para recuperar contraseña
+function recuperarPassword() {
+    const email = document.getElementById('recuperarEmail').value;
+    const modalRecuperar = bootstrap.Modal.getInstance(document.getElementById('recuperarModal'));
+    
+    if (!email || !email.includes('@')) {
+        alert('Por favor, ingresa un correo válido');
+        return;
+    }
+    
+    modalRecuperar.hide();
+    
+    // Mostrar modal de confirmación
+    setTimeout(() => {
+        const modalConfirmacion = new bootstrap.Modal(document.getElementById('confirmacionModal'));
+        modalConfirmacion.show();
+        
+        setTimeout(() => modalConfirmacion.hide(), 2000);
+    }, 500);
+}
+</script>
+
+<style>
+/* Estilos específicos del login */
+.login-card {
+    border: none;
+    border-radius: 30px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+    overflow: hidden;
+    animation: fadeInUp 0.6s ease;
+}
+
+.login-icon {
+    color: #667eea;
+    animation: float 3s ease-in-out infinite;
+}
+
+.benefits-section {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+}
+
+.benefits-section::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 50%);
+    animation: rotate 20s linear infinite;
+}
+
+.benefit-item {
+    position: relative;
+    z-index: 1;
+    opacity: 0;
+    animation: slideInRight 0.5s ease forwards;
+}
+
+@keyframes slideInRight {
+    from {
+        opacity: 0;
+        transform: translateX(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.quote-box {
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.2);
+    position: relative;
+    z-index: 1;
+}
+
+/* Estilos para inputs */
+.input-group-text {
+    background: transparent;
+    border-right: none;
+}
+
+.form-control {
+    border-left: none;
+    transition: all 0.3s ease;
+}
+
+.form-control:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+}
+
+.form-control:focus + .input-group-text {
+    border-color: #667eea;
+}
+
+/* Botón de mostrar contraseña */
+#togglePassword {
+    border-left: none;
+}
+
+#togglePassword:hover {
+    background: transparent;
+    color: #667eea;
+}
+
+/* Botón principal */
+.btn-primary {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border: none;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-primary::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.3), transparent);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+}
+
+.btn-primary:hover::after {
+    opacity: 1;
+}
+
+.btn-primary:active {
+    transform: translateY(0);
+}
+
+/* Botones de redes sociales */
+.btn-outline-danger, .btn-outline-primary {
+    transition: all 0.3s ease;
+}
+
+.btn-outline-danger:hover, .btn-outline-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+/* Checkbox personalizado */
+.form-check-input:checked {
+    background-color: #667eea;
+    border-color: #667eea;
+}
+
+/* Enlaces */
+a.text-primary {
+    transition: all 0.3s ease;
+}
+
+a.text-primary:hover {
+    text-decoration: underline !important;
+    transform: translateX(5px);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .login-card .card-body {
+        padding: 2rem !important;
+    }
+    
+    .btn-primary, .btn-outline-danger, .btn-outline-primary {
+        font-size: 0.9rem;
+    }
+    
+    .benefit-item {
+        animation: none;
+        opacity: 1;
+    }
+}
+
+/* Animaciones adicionales */
+@keyframes float {
+    0% {
+        transform: translateY(0px);
+    }
+    50% {
+        transform: translateY(-10px);
+    }
+    100% {
+        transform: translateY(0px);
+    }
+}
+
+@keyframes rotate {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Tooltip personalizado */
+[data-bs-toggle="tooltip"] {
+    cursor: help;
+}
+
+/* Efecto de onda para el formulario */
+.login-form {
+    position: relative;
+}
+
+.login-form::before {
+    content: '';
+    position: absolute;
+    top: -10px;
+    left: -10px;
+    right: -10px;
+    bottom: -10px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border-radius: 40px;
+    opacity: 0.1;
+    z-index: -1;
+    animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        transform: scale(1);
+        opacity: 0.1;
+    }
+    50% {
+        transform: scale(1.05);
+        opacity: 0.2;
+    }
+}
+
+/* Badge de recordatorio */
+.remember-badge {
+    background: linear-gradient(135deg, #f6f9fc, #e9f2f9);
+    border-radius: 50px;
+    padding: 0.5rem 1rem;
+    border: 1px solid #dee2e6;
+}
+
+/* Estilo para el mensaje de error */
+.alert-danger {
+    border-left: 4px solid #dc3545;
+    border-radius: 10px;
+}
+
+.alert-success {
+    border-left: 4px solid #28a745;
+    border-radius: 10px;
+}
+
+.alert-warning {
+    border-left: 4px solid #ffc107;
+    border-radius: 10px;
+}
+
+.alert-info {
+    border-left: 4px solid #17a2b8;
+    border-radius: 10px;
+}
+
+/* Efecto de escritura para el título */
+@keyframes typing {
+    from { width: 0; }
+    to { width: 100%; }
+}
+
+@keyframes blink-caret {
+    from, to { border-color: transparent; }
+    50% { border-color: #667eea; }
+}
+
+/* Responsive para la columna de beneficios */
+@media (max-width: 768px) {
+    .benefits-section {
+        margin-top: 2rem;
+        padding: 2rem !important;
+    }
+    
+    .benefit-item {
+        text-align: center;
+    }
+    
+    .benefit-item .d-flex {
+        justify-content: center;
+    }
+    
+    .benefit-item .ms-4 {
+        margin-left: 0 !important;
+        text-align: center;
+    }
+}
+
+/* Estilo para el modal de recuperación */
+.modal-content {
+    border: none;
+    border-radius: 20px;
+}
+
+.modal-header {
+    border-radius: 20px 20px 0 0;
+}
+
+.modal-footer {
+    border-top: 1px solid rgba(0,0,0,0.1);
+}
+
+/* Animación para el spinner de carga */
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.spinner-border {
+    animation: spin 1s linear infinite;
+}
+</style>
+{% endblock %}
